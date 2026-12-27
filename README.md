@@ -36,21 +36,6 @@ Nineteen configurable enchantments for weapons, tools and armor. You can apply a
 
 2. Install Fabric Loader for that version. Put the mod, [Fabric API](https://modrinth.com/mod/fabric-api) and [Cloth Config](https://modrinth.com/mod/cloth-config) in `mods/`. For multiplayer, set up the server and each client with matching versions.<div align="center">
 
-<img src="src/main/resources/assets/custom-enchants/icon.png" alt="Custom Enchantments" width="96" />
-
-# Mentalitys | Custom Enchantments
-
-**Mine a 3×3 tunnel, jump again in mid-air, or call down lightning with a bow.**
-
-![Loader](https://img.shields.io/badge/Loader-Fabric-DBB68B?style=flat-square)
-[![Build](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml)
-[![GitHub](https://img.shields.io/badge/GitHub-Releases-24292F?style=flat-square&logo=github)](https://github.com/MrMentality/Custom-Enchants/releases)
-[![Modrinth](https://img.shields.io/badge/Modrinth-Project-1BD96A?style=flat-square&logo=modrinth)](https://modrinth.com/mod/mentalitys-custom-enchants)
-
-[Русская версия](docs/README_RU.md) · [Enchantment guide](docs/ENCHANTMENTS.md) · [Configuration](docs/CONFIGURATION.md)
-
-</div>
-
 Nineteen configurable enchantments for weapons, tools and armor. You can apply an enchanted book at an anvil; librarians also offer custom books in exchange for emeralds and a book.
 
 ## A few enchantments to try
