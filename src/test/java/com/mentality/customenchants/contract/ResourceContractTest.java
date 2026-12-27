@@ -49,8 +49,8 @@ class ResourceContractTest {
         assertFalse(metadata.getAsJsonObject("depends").get("fabric-api").getAsString().equals("*"));
         assertEquals(">=21.11.153", metadata.getAsJsonObject("depends").get("cloth-config").getAsString());
         assertEquals(">=17.0.0", metadata.getAsJsonObject("suggests").get("modmenu").getAsString());
-        assertEquals("https://github.com/sqwiziiy/Custom-Enchants", metadata.getAsJsonObject("contact").get("sources").getAsString());
-        assertEquals("https://github.com/sqwiziiy/Custom-Enchants/issues", metadata.getAsJsonObject("contact").get("issues").getAsString());
+        assertEquals("https://github.com/MrMentality/Custom-Enchants", metadata.getAsJsonObject("contact").get("sources").getAsString());
+        assertEquals("https://github.com/MrMentality/Custom-Enchants/issues", metadata.getAsJsonObject("contact").get("issues").getAsString());
         assertEquals("client", metadata.getAsJsonArray("mixins").get(1).getAsJsonObject().get("environment").getAsString());
         assertTrue(metadata.getAsJsonArray("mixins").size() == 2);
     }
@@ -74,7 +74,7 @@ class ResourceContractTest {
             assertNotNull(en.get("enchantment.custom-enchants." + id), "missing translation for " + id);
         }
         assertFalse(read("README.md").toLowerCase().contains("steady footing"));
-        assertFalse(read("CHANGELOG_EN.md").toLowerCase().contains("steady footing"));
+        assertFalse(read("docs/CHANGELOG_EN.md").toLowerCase().contains("steady footing"));
     }
 
     @Test
@@ -112,7 +112,7 @@ class ResourceContractTest {
     @Test
     void configurationDocumentationNamesEveryPublicField() throws IOException {
         String source = read("src/main/java/com/mentality/customenchants/config/ModConfig.java");
-        String docs = read("CONFIGURATION.md") + read("CONFIGURATION_RU.md");
+        String docs = read("docs/CONFIGURATION.md") + read("docs/CONFIGURATION_RU.md");
         Set<String> fields = findAll(source, "public (?:boolean|int|float) ([a-zA-Z0-9]+) =");
         for (String field : fields) {
             String levelGroup = field.replaceFirst("L[123]$", "L1/L2/L3");

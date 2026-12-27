@@ -5,11 +5,10 @@
 | `main` | Current Minecraft 1.21.11 source and development |
 | `3.2/1.20.1` | Current Minecraft 1.20.1 source and maintenance |
 | `3.2/1.21.1` | Current Minecraft 1.21.1 source and maintenance |
-| `3.2/1.21.11` | Historical 3.2.5 source line; superseded by `main` |
-| `3.1/1.20.1` | Archived 3.1.x maintenance line for Minecraft 1.20.1 |
-| `3.1/1.21.1` | Archived 3.1.x maintenance line for Minecraft 1.21.1 |
-| `3.1/1.21.11` | Archived 3.1.x maintenance line for Minecraft 1.21.11 |
-| `wiki` | GitHub Pages site source |
+| `wiki` | HTML source for the bilingual wiki |
+| `backup/main-before-restructure-2026-11-16` | Snapshot from before the branch reorganization |
+
+Historical source line names (`3.1/*` and `3.2/1.21.11`) need not exist as current branches; use the corresponding release tags for older snapshots.
 
 Current release tags are immutable published snapshots:
 
