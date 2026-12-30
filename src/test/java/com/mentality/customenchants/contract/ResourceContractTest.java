@@ -42,7 +42,7 @@ class ResourceContractTest {
         assertEquals(1, metadata.getAsJsonArray("authors").size());
         assertEquals("MrMentality", metadata.getAsJsonArray("authors").get(0).getAsString());
         assertEquals("GPL-3.0-only", metadata.get("license").getAsString());
-        assertEquals("~1.20.1", metadata.getAsJsonObject("depends").get("minecraft").getAsString());
+        assertEquals("1.20.1", metadata.getAsJsonObject("depends").get("minecraft").getAsString());
         assertEquals(">=17", metadata.getAsJsonObject("depends").get("java").getAsString());
         assertEquals(">=0.92.7+1.20.1", metadata.getAsJsonObject("depends").get("fabric-api").getAsString());
         assertFalse(metadata.getAsJsonObject("depends").get("fabric-api").getAsString().equals("*"));
@@ -159,13 +159,19 @@ class ResourceContractTest {
 
         assertEquals(44, definitions);
         assertEquals(44, uniqueBooks.size());
-        assertTrue(trades.contains("new ItemStack(Items.BOOK, 1)"));
+        assertTrue(trades.contains("TradeItemCompat.createOffer(emeralds, true, enchantedBook"));
+        for (String profile : List.of("v1201", "v1202")) {
+            assertTrue(read("src/compat/" + profile + "/main/java/com/mentality/customenchants/trade/TradeItemCompat.java")
+                    .contains("new ItemStack(Items.BOOK, 1)"));
+        }
+        assertTrue(read("src/compat/v1205/main/java/com/mentality/customenchants/trade/TradeItemCompat.java")
+                .contains("Optional.of(new ItemCost(Items.BOOK))"));
         assertFalse(initializer.contains("TradeOfferHelper"));
         assertFalse(initializer.contains("registerVillagerTrades"));
         String mixin = read("src/main/java/com/mentality/customenchants/mixin/LibrarianBookTradeMixin.java");
         assertTrue(mixin.contains("VillagerTrades$EnchantBookForEmeralds"));
         assertTrue(mixin.contains("LibrarianEnchantTrade.repriceGeneratedBook(original)"));
-        assertTrue(trades.contains("find(selected.getKey(), selected.getValue())"));
+        assertTrue(trades.contains("find(selected.enchantment(), selected.level())"));
     }
 
     @Test

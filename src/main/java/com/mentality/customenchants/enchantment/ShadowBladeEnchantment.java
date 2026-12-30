@@ -11,18 +11,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-public class ShadowBladeEnchantment extends Enchantment {
+public class ShadowBladeEnchantment extends CompatibleEnchantment {
 
     public ShadowBladeEnchantment() {
-        super(Rarity.VERY_RARE, EnchantmentCategory.TRIDENT, new EquipmentSlot[]{EquipmentSlot.MAINHAND});
-    }
-
-    @Override
-    public int getMaxLevel() {
-        return 3;
+        super(EnchantmentProfile.Rarity.VERY_RARE, EnchantmentProfile.Category.TRIDENT, 3, new EquipmentSlot[]{EquipmentSlot.MAINHAND});
     }
 
     @Override

@@ -2,16 +2,11 @@ package com.mentality.customenchants.enchantment;
 
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
 
-public class MagnetEnchantment extends Enchantment {
+public class MagnetEnchantment extends CompatibleEnchantment {
 
     public MagnetEnchantment() {
-        super(Rarity.RARE, EnchantmentCategory.DIGGER, new EquipmentSlot[]{EquipmentSlot.MAINHAND});
+        super(EnchantmentProfile.Rarity.RARE, EnchantmentProfile.Category.DIGGER, 1, new EquipmentSlot[]{EquipmentSlot.MAINHAND});
     }
 
-    @Override
-    public int getMaxLevel() {
-        return 1;
-    }
 }

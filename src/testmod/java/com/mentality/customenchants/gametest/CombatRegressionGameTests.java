@@ -213,7 +213,7 @@ public final class CombatRegressionGameTests implements FabricGameTest {
         ServerLevel level=helper.getLevel();
         UUID uuid=UUID.randomUUID();
         GameProfile profile=new GameProfile(uuid, "ce-combat-"+uuid.toString().substring(0,6));
-        ServerPlayer player = new ServerPlayer(level.getServer(), level, profile);
+        ServerPlayer player = GameTestCompat.createPlayer(level.getServer(), level, profile);
         player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(1,2,1))));
         return player;
     }

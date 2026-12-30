@@ -330,10 +330,10 @@ public final class UtilityGameTests implements FabricGameTest {
     private static Fixture create(GameTestHelper helper, BlockPos pos) {
         var level = helper.getLevel();
         UUID uuid = UUID.randomUUID();
-        ServerPlayer player = new ServerPlayer(level.getServer(), level,
+        ServerPlayer player = GameTestCompat.createPlayer(level.getServer(), level,
                 new GameProfile(uuid, "ce-util-" + uuid.toString().substring(0, 8)));
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        level.getServer().getPlayerList().placeNewPlayer(connection, player);
+        GameTestCompat.placePlayer(level.getServer(), connection, player);
         player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         player.setPos(Vec3.atBottomCenterOf(pos));
         helper.assertTrue(player.isAlive() && !player.isCreative() && !player.isSpectator(), "real survival fixture required");
@@ -343,7 +343,7 @@ public final class UtilityGameTests implements FabricGameTest {
     private record Fixture(ServerPlayer player) implements AutoCloseable {
         @Override public void close() {
             MagnetHandler.clear(player.getUUID());
-            player.getServer().getPlayerList().remove(player);
+            GameTestCompat.removePlayer(player);
         }
     }
 }

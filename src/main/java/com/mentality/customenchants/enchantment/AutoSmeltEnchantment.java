@@ -4,18 +4,11 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
-import net.minecraft.world.item.enchantment.Enchantments;
 
-public class AutoSmeltEnchantment extends Enchantment {
+public class AutoSmeltEnchantment extends CompatibleEnchantment {
 
     public AutoSmeltEnchantment() {
-        super(Rarity.RARE, EnchantmentCategory.DIGGER, new EquipmentSlot[]{EquipmentSlot.MAINHAND});
-    }
-
-    @Override
-    public int getMaxLevel() {
-        return 1;
+        super(EnchantmentProfile.Rarity.RARE, EnchantmentProfile.Category.DIGGER, 1, new EquipmentSlot[]{EquipmentSlot.MAINHAND});
     }
 
     @Override
@@ -25,6 +18,6 @@ public class AutoSmeltEnchantment extends Enchantment {
 
     @Override
     protected boolean checkCompatibility(Enchantment other) {
-        return other != Enchantments.BLOCK_FORTUNE && super.checkCompatibility(other);
+        return other != VanillaEnchantments.FORTUNE && super.checkCompatibility(other);
     }
 }

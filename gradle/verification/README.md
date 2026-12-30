@@ -32,3 +32,11 @@ failures include a failure/skipped child. These fixture tests do not validate ac
 
 Successful CI archives unit-test XML, GameTest XML and the initialization smoke log.
 Failure diagnostics archive bounded log/report paths rather than generated worlds.
+
+## The 1.20 family target matrix
+
+This source line accepts `-PmcTarget=1.20.1|1.20.2|1.20.3|1.20.4|1.20.5|1.20.6` (default 1.20.1). Java 17 is required for 1.20.1–4, Java 21 for 1.20.5–6; the existing Gradle wrapper and pinned Loom are unchanged. `gradle.properties` is the canonical default profile; `gradle/targets/<version>.properties` overrides only the reviewed target keys. All six manifests use an exact Minecraft version, preventing the 1.20.1 binary from loading against incompatible newer game APIs. The already-published artifact is unchanged.
+
+`prepareTargetMetadata` generates `build/<target>/target-metadata/effective.properties`, main/testmod metadata and two main/client Mixin compatibility configurations and validates the selected profile before the normal resource processing. The release verifier checks actual remapped JAR metadata, all own production class Java major versions, both Mixin Java levels and the ordinary LICENSE against that effective profile. All runtime identity fields and strict GameTest expectations are retained. The v1205 exact inventory adds the native crossbow pre-wear snapshot regression to the original 38 IDs. For manual inspection use `python3 -B gradle/verification/target_config.py --target 1.20.4 --output /tmp/ce-1204-profile` and run the existing fixtures with `CE_TARGET_PROPERTIES=/tmp/ce-1204-profile/effective.properties`.
+
+Normal CI runs each target separately: `./gradlew -PmcTarget=1.20.4 --project-cache-dir .gradle/targets/1.20.4 clean test check build verifyReleaseJar gameTest dedicatedServerSmoke`. Build, run and evidence directories are isolated by exact target (`build/1.20.4/` etc). Use a per-target Gradle project cache as shown for local switching; the wrapper and downloaded dependency cache are shared. CI validates and uploads artifacts, never publishes a release.

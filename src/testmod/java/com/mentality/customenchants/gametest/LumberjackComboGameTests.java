@@ -285,7 +285,7 @@ public final class LumberjackComboGameTests implements FabricGameTest {
                     helper.assertTrue(expectedLoot.keySet().stream().allMatch(item->player.getInventory().countItem(item)==0),
                             "old radius-respecting one-tick fallback must not vacuum delayed leaf loot");
                     Map<Item,Integer> after=new HashMap<>();
-                    AABB aroundLeaves = new AABB(peak.west(3).below(2), peak.above(5).east(2).south(2)).inflate(2D);
+                    AABB aroundLeaves = new AABB(Vec3.atLowerCornerOf(peak.west(3).below(2)), Vec3.atLowerCornerOf(peak.above(5).east(2).south(2))).inflate(2D);
                     for (ItemEntity item:level.getEntitiesOfClass(ItemEntity.class, aroundLeaves)) {
                         if (expectedLoot.containsKey(item.getItem().getItem())) {
                             after.merge(item.getItem().getItem(), item.getItem().getCount(), Integer::sum);
@@ -392,7 +392,7 @@ public final class LumberjackComboGameTests implements FabricGameTest {
         for (BlockPos pos : logs) level.setBlockAndUpdate(pos, Blocks.OAK_LOG.defaultBlockState());
         level.setBlockAndUpdate(base.above(HEIGHT), Blocks.OAK_LEAVES.defaultBlockState()
                 .setValue(LeavesBlock.DISTANCE, 1).setValue(LeavesBlock.PERSISTENT, false));
-        return new Tree(base, List.copyOf(logs), new AABB(base.offset(-2, -1, -2), base.offset(4, HEIGHT + 2, 4)));
+        return new Tree(base, List.copyOf(logs), new AABB(Vec3.atLowerCornerOf(base.offset(-2, -1, -2)), Vec3.atLowerCornerOf(base.offset(4, HEIGHT + 2, 4))));
     }
 
     private static int removed(GameTestHelper helper, Tree tree) {
@@ -418,9 +418,9 @@ public final class LumberjackComboGameTests implements FabricGameTest {
     private static Fixture create(GameTestHelper helper, BlockPos pos) {
         var level = helper.getLevel();
         UUID uuid = UUID.randomUUID();
-        ServerPlayer player = new ServerPlayer(level.getServer(), level,
+        ServerPlayer player = GameTestCompat.createPlayer(level.getServer(), level,
                 new GameProfile(uuid, "ce-tree-" + uuid.toString().substring(0, 8)));
-        level.getServer().getPlayerList().placeNewPlayer(new Connection(PacketFlow.SERVERBOUND), player);
+        GameTestCompat.placePlayer(level.getServer(), new Connection(PacketFlow.SERVERBOUND), player);
         player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         player.setPos(Vec3.atBottomCenterOf(pos));
         helper.assertTrue(player.isAlive() && !player.isCreative() && !player.isSpectator(), "real survival fixture required");
@@ -430,7 +430,7 @@ public final class LumberjackComboGameTests implements FabricGameTest {
     private record Fixture(ServerPlayer player) implements AutoCloseable {
         @Override public void close() {
             MagnetHandler.clear(player.getUUID());
-            player.getServer().getPlayerList().remove(player);
+            GameTestCompat.removePlayer(player);
         }
     }
     private record Tree(BlockPos base, List<BlockPos> logs, AABB area) { }

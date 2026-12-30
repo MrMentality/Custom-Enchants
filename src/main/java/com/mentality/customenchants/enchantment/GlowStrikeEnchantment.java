@@ -9,23 +9,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-public class GlowStrikeEnchantment extends Enchantment {
+public class GlowStrikeEnchantment extends CompatibleEnchantment {
 
     public GlowStrikeEnchantment() {
-        super(Rarity.RARE, EnchantmentCategory.WEAPON, new EquipmentSlot[]{EquipmentSlot.MAINHAND});
+        super(EnchantmentProfile.Rarity.RARE, EnchantmentProfile.Category.WEAPON, 3, new EquipmentSlot[]{EquipmentSlot.MAINHAND});
     }
 
     @Override
     public boolean canEnchant(ItemStack stack) {
         return super.canEnchant(stack) || stack.getItem() instanceof TridentItem;
-    }
-
-    @Override
-    public int getMaxLevel() {
-        return 3;
     }
 
     @Override

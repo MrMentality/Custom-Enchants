@@ -160,8 +160,11 @@ REQUIRED = {
 def verify_release(jar, properties, license_path):
     props = gradle_properties(properties)
     mc = props["minecraft_version"]
-    require(mc in {"1.20.1", "1.21.1", "1.21.11"}, f"Unsupported verification baseline: Minecraft {mc}")
-    java = 17 if mc == "1.20.1" else 21
+    require(mc in {"1.20.1", "1.20.2", "1.20.3", "1.20.4", "1.20.5", "1.20.6", "1.21.1", "1.21.11"}, f"Unsupported verification baseline: Minecraft {mc}")
+    java = 17 if mc in {"1.20.1", "1.20.2", "1.20.3", "1.20.4"} else 21
+    require(props.get("java_version", str(java)) == str(java), "Unexpected Java requirement")
+    expected_mc_requirement = mc if mc.startswith("1.20.") else "~" + mc
+    require(props.get("minecraft_requirement", expected_mc_requirement) == expected_mc_requirement, "Unexpected Minecraft requirement")
     expected_version = props["mod_version"]
     suffix = f'-{props["archive_minecraft_suffix"]}' if "archive_minecraft_suffix" in props else ""
     if mc == "1.20.1":
@@ -200,7 +203,7 @@ def verify_release(jar, properties, license_path):
             "icon": "assets/custom-enchants/icon.png", "entrypoints": ENTRYPOINTS,
             "mixins": MIXINS,
             "depends": {
-                "minecraft": "~" + mc, "java": ">=" + str(java),
+                "minecraft": expected_mc_requirement, "java": ">=" + str(java),
                 "fabricloader": ">=" + props["loader_version"],
                 "fabric-api": ">=" + props["fabric_api_version"],
                 "cloth-config": ">=" + props["cloth_config_version"],
@@ -212,17 +215,24 @@ def verify_release(jar, properties, license_path):
             require(mod.get(key) == value, f"Release JAR metadata mismatch: {key}; expected {value!r}, got {mod.get(key)!r}")
         require(isinstance(mod.get("description"), str) and mc in mod["description"], "Wrong release description")
 
+        for name in ("custom-enchants.mixins.json", "custom-enchants.client.mixins.json"):
+            config = read_json(archive, name)
+            require(config.get("compatibilityLevel") == f"JAVA_{java}", f"Wrong mixin Java compatibility level: {name}")
+
         for side, classes in ENTRYPOINTS.items():
             for cls in classes:
                 entry = cls.replace(".", "/") + ".class"
                 require(entry in files, f"Missing {side} entrypoint class: {entry}")
-                # Java class header: magic, minor, major. Ensure production entrypoint
-                # really targets the exact Java version declared by this build.
-                with archive.open(entry) as stream:
-                    header = stream.read(8)
-                require(len(header) == 8 and header[:4] == b"\xca\xfe\xba\xbe"
-                        and int.from_bytes(header[6:8], "big") == java + 44,
-                        f"Invalid entrypoint class header or Java class version: {entry}")
+        # Every own production class (not only the entrypoints) must target the
+        # selected Java release. A mixed Java 17/21 artifact is invalid.
+        for entry in sorted(files):
+            if not entry.startswith("com/mentality/customenchants/") or not entry.endswith(".class"):
+                continue
+            with archive.open(entry) as stream:
+                header = stream.read(8)
+            require(len(header) == 8 and header[:4] == b"\xca\xfe\xba\xbe"
+                    and int.from_bytes(header[6:8], "big") == java + 44,
+                    f"Invalid production class header or Java class version: {entry}")
 
     print(f"Release JAR verified: {jar.name}; Minecraft {mc}, Java {java}, version {expected_version}; metadata and packaging")
 

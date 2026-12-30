@@ -3,16 +3,72 @@ plugins {
 	id 'maven-publish'
 }
 
-version = project.mod_version
-group = project.maven_group
+// Exactly one target per invocation; the previous 1.20.1 profile remains the default.
+def supportedTargets = ['1.20.1', '1.20.2', '1.20.3', '1.20.4', '1.20.5', '1.20.6']
+def mcTarget = providers.gradleProperty('mcTarget').orElse('1.20.1').get()
+if (!supportedTargets.contains(mcTarget)) throw new GradleException("Unsupported mcTarget: ${mcTarget}")
+def commonProperties = new Properties()
+file('gradle.properties').withInputStream { commonProperties.load(it) }
+def targetProperties = new Properties()
+targetProperties.putAll(commonProperties)
+def targetFile = mcTarget == '1.20.1' ? null : file("gradle/targets/${mcTarget}.properties")
+if (targetFile != null) {
+	def specific = new Properties()
+	targetFile.withInputStream { specific.load(it) }
+	def profileKeys = ['minecraft_version', 'minecraft_requirement', 'loader_version', 'fabric_api_version',
+		'cloth_config_version', 'modmenu_version', 'archive_minecraft_suffix', 'compat_profile', 'java_version'] as Set
+	if (specific.stringPropertyNames() != profileKeys || specific.getProperty('minecraft_version') != mcTarget ||
+			specific.getProperty('minecraft_requirement') != mcTarget || specific.getProperty('archive_minecraft_suffix') != "mc${mcTarget}") {
+		throw new GradleException("Invalid target profile ${targetFile.name}")
+	}
+	targetProperties.putAll(specific)
+}
+def compatProfile = targetProperties.getProperty('compat_profile')
+def componentTarget = mcTarget in ['1.20.5', '1.20.6']
+def expectedProfile = componentTarget ? 'v1205' : (mcTarget == '1.20.1' ? 'v1201' : 'v1202')
+def javaVersion = componentTarget ? 21 : 17
+if (compatProfile != expectedProfile || targetProperties.getProperty('java_version') != javaVersion.toString()) {
+	throw new GradleException('Unexpected compatibility or Java profile for target')
+}
+layout.buildDirectory.set(layout.projectDirectory.dir("build/${mcTarget}"))
+def targetMetadata = layout.buildDirectory.dir('target-metadata')
+def effectiveProperties = targetMetadata.map { it.file('effective.properties') }
+def preparedMain = targetMetadata.map { it.file('main/fabric.mod.json') }
+def preparedTestmod = targetMetadata.map { it.file('testmod/fabric.mod.json') }
+def preparedMainMixins = targetMetadata.map { it.file('main/custom-enchants.mixins.json') }
+def preparedClientMixins = targetMetadata.map { it.file('client/custom-enchants.client.mixins.json') }
+
+version = commonProperties.getProperty('mod_version')
+group = commonProperties.getProperty('maven_group')
 
 base {
-	archivesName = project.archives_base_name
+	archivesName = commonProperties.getProperty('archives_base_name')
+}
+// Preserve the historical 1.20.1 artifact; all new exact target artifacts include the MC suffix.
+def releaseArchiveVersion = version.toString() + (mcTarget == '1.20.1' ? '' : "-mc${mcTarget}")
+tasks.matching { it.name in ['jar', 'sourcesJar', 'remapJar', 'remapSourcesJar'] }.configureEach {
+	archiveVersion = releaseArchiveVersion
 }
 
 sourceSets {
 	testmod
 }
+// Select a single profile. An exact same-path overlay replaces only that common
+// file; independent adapters and all unchanged source files remain shared.
+def addCompatJava = { String sourceName ->
+	def commonDir = file("src/${sourceName}/java")
+	def overlayDir = file("src/compat/${compatProfile}/${sourceName}/java")
+	def replaced = fileTree(overlayDir).matching { include '**/*.java' }.files.collect {
+		overlayDir.toPath().relativize(it.toPath()).toString().replace('\\', '/')
+	} as Set
+	def sources = sourceSets.named(sourceName).get().java
+	sources.srcDir overlayDir
+	sources.exclude { element -> !element.directory && element.file.toPath().startsWith(commonDir.toPath()) &&
+		replaced.contains(element.relativePath.pathString) }
+}
+addCompatJava('main')
+addCompatJava('test')
+addCompatJava('testmod')
 
 configurations {
 	testmodImplementation.extendsFrom implementation
@@ -21,10 +77,18 @@ configurations {
 repositories {
 	maven { url = 'https://maven.shedaniel.me/' }
 	maven { url = 'https://maven.terraformersmc.com/' }
+	maven {
+		name = 'Nucleoid'
+		url = 'https://maven.nucleoid.xyz/'
+		content {
+			includeGroup('eu.pb4')
+		}
+	}
 }
 
 loom {
 	splitEnvironmentSourceSets()
+	addCompatJava('client')
 
 	mods {
 		"custom-enchants" {
@@ -41,12 +105,12 @@ loom {
 			server()
 			name "Testmod Server"
 			source sourceSets.testmod
-			runDir "build/testmod-server"
+			runDir "build/${mcTarget}/testmod-server"
 		}
 		gametest {
 			inherit testmodServer
 			name "Fabric GameTest"
-			runDir "build/gametest"
+			runDir "build/${mcTarget}/gametest"
 			vmArg "-Dfabric-api.gametest"
 			vmArg "-Dfabric-api.gametest.report-file=${project.buildDir}/reports/gametest/results.xml"
 		}
@@ -54,30 +118,32 @@ loom {
 			server()
 			name "Dedicated Server Smoke"
 			source sourceSets.main
-			runDir "build/dedicated-server-smoke"
+			runDir "build/${mcTarget}/dedicated-server-smoke"
 		}
 	}
 }
 
 dependencies {
-	// To change the versions see the gradle.properties file
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	// Default pins in gradle.properties; newer targets override only gradle/targets/<mc>.properties.
+	minecraft "com.mojang:minecraft:${targetProperties.getProperty('minecraft_version')}"
 	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc:fabric-loader:${targetProperties.getProperty('loader_version')}"
 
-	// Fabric API. This is technically optional, but you probably want it anyway.
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// Fabric API is a required runtime dependency; use only the selected target aggregate.
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${targetProperties.getProperty('fabric_api_version')}"
 
 	// Cloth Config API
-	modApi("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}") {
+	modApi("me.shedaniel.cloth:cloth-config-fabric:${targetProperties.getProperty('cloth_config_version')}") {
 		exclude(group: "net.fabricmc.fabric-api")
 	}
-	modClientImplementation("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}") {
+	modClientImplementation("me.shedaniel.cloth:cloth-config-fabric:${targetProperties.getProperty('cloth_config_version')}") {
 		exclude(group: "net.fabricmc.fabric-api")
 	}
 
-	// Mod Menu
-	modImplementation("com.terraformersmc:modmenu:${project.modmenu_version}")
+	// Mod Menu's POM must not override the exact Fabric API modules selected above.
+	modImplementation("com.terraformersmc:modmenu:${targetProperties.getProperty('modmenu_version')}") {
+		exclude(group: "net.fabricmc.fabric-api")
+	}
 
 	testImplementation("org.junit.jupiter:junit-jupiter:5.11.0")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.0")
@@ -86,27 +152,70 @@ dependencies {
 	testmodRuntimeOnly files(sourceSets.main.runtimeClasspath)
 }
 
+// Resolve the manifests and the verifier's effective properties from the same exact profile.
+// Checked-in manifests describe the exact 1.20.1 default. No source is rewritten at build time.
+def pythonExecutable = providers.environmentVariable("PYTHON").orElse("python3")
+tasks.register('prepareTargetMetadata', Exec) {
+	group = 'build setup'
+	inputs.file('gradle.properties')
+	inputs.dir('gradle/targets')
+	inputs.file('gradle/verification/target_config.py')
+	inputs.file('gradle/verification/verify.py')
+	inputs.file('src/main/resources/fabric.mod.json')
+	inputs.file('src/testmod/resources/fabric.mod.json')
+	inputs.file('src/main/resources/custom-enchants.mixins.json')
+	inputs.file('src/client/resources/custom-enchants.client.mixins.json')
+	inputs.property('mcTarget', mcTarget)
+	outputs.dir(targetMetadata)
+	commandLine pythonExecutable.get(), '-B', file('gradle/verification/target_config.py'),
+		'--target', mcTarget, '--output', targetMetadata.get().asFile
+}
 processResources {
-	inputs.property "version", project.version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": inputs.properties.version
+	dependsOn 'prepareTargetMetadata'
+	inputs.file(preparedMain)
+	inputs.file(preparedMainMixins)
+	inputs.property 'mcTarget', mcTarget
+	// Replace only the manifest copied into the build target; keep all shared resources intact.
+	doLast {
+		def output = destinationDir
+		project.copy { from(preparedMain, preparedMainMixins); into(output) }
+	}
+}
+tasks.named('processClientResources') {
+	dependsOn 'prepareTargetMetadata'
+	inputs.file(preparedClientMixins)
+	inputs.property 'mcTarget', mcTarget
+	doLast {
+		def output = destinationDir
+		project.copy { from(preparedClientMixins); into(output) }
+	}
+}
+tasks.named('processTestmodResources') {
+	dependsOn 'prepareTargetMetadata'
+	inputs.file(preparedTestmod)
+	inputs.property 'mcTarget', mcTarget
+	doLast {
+		def output = destinationDir
+		project.copy { from(preparedTestmod); into(output) }
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 17
+	it.options.release = javaVersion
 }
 
 tasks.withType(Test).configureEach {
 	useJUnitPlatform()
 	systemProperty "projectDir", project.projectDir.absolutePath
+	dependsOn 'prepareTargetMetadata'
+	systemProperty 'ceTargetProperties', effectiveProperties.get().asFile.absolutePath
+	systemProperty 'ceResolvedManifest', preparedMain.get().asFile.absolutePath
 }
 
 // The byte-for-byte evidence gates use Python 3 (standard library only).
-def pythonExecutable = providers.environmentVariable("PYTHON").orElse("python3")
 def verificationScript = file("gradle/verification/verify.py")
 def gameTestReport = file("${project.buildDir}/reports/gametest/results.xml")
+def gameTestExpected = file(componentTarget ? "gradle/verification/gametest-expected-v1205.txt" : "gradle/verification/gametest-expected.txt")
 def dedicatedSmokeDir = file("${project.buildDir}/dedicated-server-smoke")
 
 // Remove only the previous evidence file before its producer starts. A failed
@@ -135,12 +244,14 @@ tasks.register("gameTest", Exec) {
 		}
 	}
 	commandLine pythonExecutable.get(), "-B", verificationScript, "gametest",
-			gameTestReport, file("gradle/verification/gametest-expected.txt")
+			gameTestReport, gameTestExpected
 }
 
 tasks.register("verifyEvidenceCheckers", Exec) {
 	group = "verification"
 	description = "Runs positive/negative fixture tests for CI evidence verifiers (no Minecraft launch)."
+	dependsOn 'prepareTargetMetadata'
+	environment 'CE_TARGET_PROPERTIES', effectiveProperties.get().asFile.absolutePath
 	commandLine pythonExecutable.get(), "-B", "-m", "unittest", "discover",
 			"-s", file("gradle/verification"), "-p", "test_*.py", "-v"
 }
@@ -152,11 +263,11 @@ tasks.named("check") {
 tasks.register("verifyReleaseJar", Exec) {
 	group = "verification"
 	description = "Verifies the remapped release JAR metadata and packaging contract."
-	dependsOn remapJar
+	dependsOn remapJar, 'prepareTargetMetadata'
 	doFirst {
 		def release = tasks.named("remapJar").get().archiveFile.get().asFile
 		commandLine pythonExecutable.get(), "-B", verificationScript, "release", release,
-				file("gradle.properties"), file("LICENSE")
+				effectiveProperties.get().asFile, file("LICENSE")
 	}
 }
 
@@ -198,7 +309,7 @@ tasks.register("dedicatedServerSmoke") {
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(17)
+		languageVersion = JavaLanguageVersion.of(javaVersion)
 	}
 
 	withSourcesJar()

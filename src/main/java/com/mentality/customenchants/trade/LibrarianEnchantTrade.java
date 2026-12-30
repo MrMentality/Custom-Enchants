@@ -1,12 +1,9 @@
 package com.mentality.customenchants.trade;
 
 import com.mentality.customenchants.enchantment.ModEnchantments;
-import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentInstance;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.trading.MerchantOffer;
 
 import java.util.List;
@@ -18,19 +15,12 @@ public record LibrarianEnchantTrade(Enchantment enchantment, int bookLevel, int 
 
     /** Builds an enchanted-book trade that always requires emeralds plus one plain book. */
     public MerchantOffer createOffer() {
-        ItemStack enchantedBook = EnchantedBookItem.createForEnchantment(
-                new EnchantmentInstance(enchantment, bookLevel));
+        ItemStack enchantedBook = TradeItemCompat.createBook(enchantment, bookLevel);
         return createOffer(enchantedBook);
     }
 
     private MerchantOffer createOffer(ItemStack enchantedBook) {
-        return new MerchantOffer(
-                new ItemStack(Items.EMERALD, emeralds),
-                new ItemStack(Items.BOOK, 1),
-                enchantedBook,
-                maxUses,
-                villagerXp,
-                priceMultiplier);
+        return TradeItemCompat.createOffer(emeralds, true, enchantedBook, maxUses, villagerXp, priceMultiplier);
     }
 
     /** Exact canonical definition for an enchantment and level already chosen by vanilla. */
@@ -46,11 +36,7 @@ public record LibrarianEnchantTrade(Enchantment enchantment, int bookLevel, int 
      * and vanilla/other-mod books keep the original object; never draw a replacement book.
      */
     public static MerchantOffer repriceGeneratedBook(MerchantOffer original) {
-        if (original == null || !original.getBaseCostA().is(Items.EMERALD)
-                || original.getBaseCostA().getCount() <= 0 || original.getBaseCostA().getCount() > 64
-                || original.getBaseCostA().getTag() != null
-                || !original.getCostB().is(Items.BOOK) || original.getCostB().getCount() != 1
-                || original.getCostB().getTag() != null
+        if (original == null || !TradeItemCompat.standardCosts(original)
                 || !original.getResult().is(Items.ENCHANTED_BOOK) || original.getResult().getCount() != 1
                 || original.getUses() != 0 || original.getDemand() != 0 || original.getSpecialPriceDiff() != 0
                 || original.getMaxUses() != 12 || original.getPriceMultiplier() != 0.2f
@@ -59,14 +45,12 @@ public record LibrarianEnchantTrade(Enchantment enchantment, int bookLevel, int 
         }
 
         ItemStack book = original.getResult();
-        if (EnchantedBookItem.getEnchantments(book).size() != 1) return original;
-        var enchantments = EnchantmentHelper.getEnchantments(book);
-        if (enchantments.size() != 1) return original;
-        var selected = enchantments.entrySet().iterator().next();
+        var selected = TradeItemCompat.singleStoredEnchantment(book);
+        if (selected == null) return original;
         // Existing Enabled settings control the gameplay effect, not acquisition.
         // Do not change the vanilla isTradeable policy or inject disabled entries.
-        if (!selected.getKey().isTradeable()) return original;
-        return find(selected.getKey(), selected.getValue())
+        if (!selected.enchantment().isTradeable()) return original;
+        return find(selected.enchantment(), selected.level())
                 .map(row -> row.createOffer(book.copy()))
                 .orElse(original);
     }

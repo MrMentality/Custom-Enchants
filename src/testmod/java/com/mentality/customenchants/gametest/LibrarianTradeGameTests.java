@@ -3,6 +3,7 @@ package com.mentality.customenchants.gametest;
 import com.mentality.customenchants.config.ModConfig;
 import com.mentality.customenchants.enchantment.ModEnchantments;
 import com.mentality.customenchants.trade.LibrarianEnchantTrade;
+import com.mentality.customenchants.trade.ShieldTradeDefinition;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.server.level.ServerLevel;
 
 import java.util.List;
 
@@ -114,28 +116,77 @@ public final class LibrarianTradeGameTests implements FabricGameTest {
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void generatedLibrarianTiersKeepVanillaSlotCounts(GameTestHelper helper) {
-        // Fresh real server-side villager objects; call the vanilla generation
-        // method rather than a synthetic list. Never modify a live/saved villager.
+        // Newer native GameTest servers enable all feature flags, including
+        // trade_rebalance. Validate both the normal table and actual world table.
+        // Both invoke the real native selection method, not synthetic offers.
+        boolean experimental = GameTestCompat.experimentalLibrarianTrades(helper.getLevel());
+        int[] worldPoolSizes = experimental ? new int[]{3, 3, 3, 3, 2} : VANILLA_POOL_SIZES;
         for (int tier = 1; tier <= 5; tier++) {
-            var factories = VillagerTrades.TRADES.get(VillagerProfession.LIBRARIAN).get(tier);
-            helper.assertTrue(factories.length == VANILLA_POOL_SIZES[tier - 1], "Wrong vanilla factory count at tier " + tier);
-            boolean sawBook = false;
-            boolean sawNoBook = false;
+            var normalFactories = VillagerTrades.TRADES.get(VillagerProfession.LIBRARIAN).get(tier);
+            var activeFactories = GameTestCompat.worldLibrarianFactories(helper.getLevel(), tier);
+            helper.assertTrue(normalFactories.length == VANILLA_POOL_SIZES[tier - 1], "Wrong vanilla factory count at tier " + tier);
+            helper.assertTrue(activeFactories.length == worldPoolSizes[tier - 1], "Wrong active vanilla factory count at tier " + tier);
+            boolean sawNormalBook = false;
+            boolean sawNormalNoBook = false;
+            boolean sawWorldBook = false;
+            boolean sawWorldNoBook = false;
             for (int sample = 0; sample < 64; sample++) {
+                long seed = 0x9E3779B97F4A7C15L * sample + tier;
+                MerchantOffers normal = nativeOffers(helper.getLevel(), tier, seed, normalFactories);
+                helper.assertTrue(normal.size() == Math.min(2, VANILLA_POOL_SIZES[tier - 1]),
+                        "Normal table offer count must stay vanilla at tier " + tier);
+                long normalBooks = normal.stream().filter(o -> o.getResult().is(Items.ENCHANTED_BOOK)).count();
+                helper.assertTrue(normalBooks <= (tier == 5 ? 0 : 1), "Extra book generated within normal villager tier");
+                sawNormalBook |= normalBooks == 1;
+                sawNormalNoBook |= normalBooks == 0;
+
                 Villager librarian = villager(helper, VillagerProfession.LIBRARIAN, tier);
-                librarian.getRandom().setSeed(0x9E3779B97F4A7C15L * sample + tier);
+                librarian.getRandom().setSeed(seed);
                 MerchantOffers offers = librarian.getOffers();
-                helper.assertTrue(offers.size() == Math.min(2, VANILLA_POOL_SIZES[tier - 1]),
+                MerchantOffers expected = experimental ? nativeOffers(helper.getLevel(), tier, seed, activeFactories) : normal;
+                helper.assertTrue(offers.createTag().equals(expected.createTag()),
+                        "Generated offers must match native selection of the active vanilla table at tier " + tier);
+                helper.assertTrue(offers.size() == Math.min(2, worldPoolSizes[tier - 1]),
                         "Freshly generated villager offer count must stay vanilla at tier " + tier);
                 long books = offers.stream().filter(o -> o.getResult().is(Items.ENCHANTED_BOOK)).count();
-                helper.assertTrue(books <= (tier == 5 ? 0 : 1), "Extra book generated within one villager tier");
-                sawBook |= books == 1;
-                sawNoBook |= books == 0;
+                boolean noBookTier = experimental ? tier == 4 : tier == 5;
+                helper.assertTrue(books <= (noBookTier ? 0 : 1), "Extra book generated within one villager tier");
+                sawWorldBook |= books == 1;
+                sawWorldNoBook |= books == 0;
             }
-            // These are fixed seeds, not random reruns. Check both the vanilla
-            // book and no-book paths remain reachable for the first four tiers.
-            helper.assertTrue(sawNoBook && (tier == 5 ? !sawBook : sawBook),
-                    "Expected book/no-book paths for tier " + tier);
+            // Fixed seeds, no random retries. Normal tiers 1–4 have optional
+            // books; the rebalance table has optional books at 1–3, none at 4,
+            // and a mandatory biome-specific book at 5.
+            helper.assertTrue(sawNormalNoBook && (tier == 5 ? !sawNormalBook : sawNormalBook),
+                    "Expected normal book/no-book paths for tier " + tier);
+            boolean requiredBook = experimental && tier == 5;
+            boolean absentBook = experimental ? tier == 4 : tier == 5;
+            helper.assertTrue(sawWorldNoBook == !requiredBook && sawWorldBook == !absentBook,
+                    "Expected active book/no-book paths for tier " + tier);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void allShieldBookTradesHaveSafePositiveData(GameTestHelper helper) {
+        // Since 1.20.2 Enchantment construction creates an intrusive registry holder.
+        // Check the original data after normal mod registration, never reopen a frozen registry.
+        var definitions = ShieldTradeDefinition.all();
+        helper.assertTrue(definitions.size() == 7, "All seven shield book definitions must exist");
+        for (var definition : definitions) {
+            helper.assertTrue(definition.bookLevel() >= 1 && definition.bookLevel() <= 3, "Invalid shield book level");
+            helper.assertTrue(definition.villagerLevel() >= 1 && definition.villagerLevel() <= 5, "Invalid villager level");
+            helper.assertTrue(definition.emeralds() > 0, "Non-positive emerald price");
+            helper.assertTrue(definition.maxUses() > 0, "Non-positive uses");
+            helper.assertTrue(definition.villagerXp() > 0, "Non-positive villager XP");
+            helper.assertTrue(definition.priceMultiplier() >= 0.0f, "Negative price multiplier");
+            var canonical = LibrarianEnchantTrade.find(definition.enchantment(), definition.bookLevel()).orElseThrow();
+            helper.assertTrue(definition.villagerLevel() == canonical.villagerLevel()
+                            && definition.emeralds() == canonical.emeralds()
+                            && definition.maxUses() == canonical.maxUses()
+                            && definition.villagerXp() == canonical.villagerXp()
+                            && definition.priceMultiplier() == canonical.priceMultiplier(),
+                    "Shield trade no longer matches canonical data");
         }
         helper.succeed();
     }
@@ -157,6 +208,23 @@ public final class LibrarianTradeGameTests implements FabricGameTest {
         helper.assertTrue(restored.getOffers().createTag().equals(legacy.createTag()),
                 "Existing saved two-book offers, uses and special price must remain unchanged");
         helper.succeed();
+    }
+
+    /** Exposes the mapped protected vanilla method without reflective mapped-name strings. */
+    private static final class NativeSelectionVillager extends Villager {
+        NativeSelectionVillager(ServerLevel level) { super(EntityType.VILLAGER, level); }
+        MerchantOffers select(VillagerTrades.ItemListing[] factories) {
+            MerchantOffers offers = new MerchantOffers();
+            addOffersFromItemListings(offers, factories, 2);
+            return offers;
+        }
+    }
+
+    private static MerchantOffers nativeOffers(ServerLevel level, int tier, long seed, VillagerTrades.ItemListing[] factories) {
+        var librarian = new NativeSelectionVillager(level);
+        librarian.setVillagerData(librarian.getVillagerData().setProfession(VillagerProfession.LIBRARIAN).setLevel(tier));
+        librarian.getRandom().setSeed(seed);
+        return librarian.select(factories);
     }
 
     private static Villager villager(GameTestHelper helper, VillagerProfession profession, int tier) {

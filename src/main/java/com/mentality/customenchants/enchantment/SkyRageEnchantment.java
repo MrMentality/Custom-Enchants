@@ -5,14 +5,13 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class SkyRageEnchantment extends Enchantment {
+public class SkyRageEnchantment extends CompatibleEnchantment {
 
     /** Cooldown in game ticks (1.5 seconds = 30 ticks) between lightning strikes per player. */
     public static final long COOLDOWN_TICKS = 30L;
@@ -21,12 +20,7 @@ public class SkyRageEnchantment extends Enchantment {
     public static final Map<UUID, Long> lastLightningTime = new ConcurrentHashMap<>();
 
     public SkyRageEnchantment() {
-        super(Rarity.RARE, EnchantmentCategory.BOW, new EquipmentSlot[]{EquipmentSlot.MAINHAND});
-    }
-
-    @Override
-    public int getMaxLevel() {
-        return 3;
+        super(EnchantmentProfile.Rarity.RARE, EnchantmentProfile.Category.BOW, 3, 10, 15, 20, new EquipmentSlot[]{EquipmentSlot.MAINHAND});
     }
 
     @Override
@@ -35,20 +29,10 @@ public class SkyRageEnchantment extends Enchantment {
     }
 
     @Override
-    public int getMinCost(int level) {
-        return 10 + (level - 1) * 15;
-    }
-
-    @Override
-    public int getMaxCost(int level) {
-        return getMinCost(level) + 20;
-    }
-
-    @Override
     protected boolean checkCompatibility(Enchantment other) {
         return super.checkCompatibility(other)
-                && other != Enchantments.FLAMING_ARROWS   // Flame
-                && other != Enchantments.INFINITY_ARROWS  // Infinity
+                && other != VanillaEnchantments.FLAME   // Flame
+                && other != VanillaEnchantments.INFINITY  // Infinity
                 && other != Enchantments.PIERCING;        // Piercing
     }
 

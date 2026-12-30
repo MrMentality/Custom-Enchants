@@ -86,3 +86,27 @@ See the [verification guide](gradle/verification/README.md) for the scope of eac
 ## License
 
 Maintained by **MrMentality**. [GPL-3.0-only](LICENSE).
+
+## Minecraft 1.20 family development
+
+The `mc/1.20` family source line provides separate build targets for Minecraft 1.20.1–1.20.6. The original 1.20.1 behavior and mod ID are the reference; each family artifact is restricted to its exact Minecraft version. Published downloads are listed above.
+
+| Target | Java | Fabric API | Cloth Config | Mod Menu (optional) |
+| --- | --- | --- | --- | --- |
+| 1.20.1 | 17 | 0.92.7+1.20.1 | 11.1.118 | 7.2.2 |
+| 1.20.2 | 17 | 0.91.6+1.20.2 | 12.0.137 | 8.0.1 |
+| 1.20.3 | 17 | 0.91.1+1.20.3 | 13.0.138 | 9.0.0 |
+| 1.20.4 | 17 | 0.97.3+1.20.4 | 13.0.138 | 9.2.0 |
+| 1.20.5 | 21 | 0.97.8+1.20.5 | 14.0.139 | 10.0.0 |
+| 1.20.6 | 21 | 0.100.8+1.20.6 | 14.0.139 | 10.0.0 |
+
+All family targets use Fabric Loader 0.18.4. Use the specified Java version and the checked-in wrapper. Select **one exact target per invocation** (default `1.20.1`):
+
+```bash
+# Java 17 target
+./gradlew -PmcTarget=1.20.4 --project-cache-dir .gradle/targets/1.20.4 clean test check build verifyReleaseJar gameTest dedicatedServerSmoke
+# Java 21 target (run with JDK 21)
+./gradlew -PmcTarget=1.20.6 --project-cache-dir .gradle/targets/1.20.6 clean test check build verifyReleaseJar gameTest dedicatedServerSmoke
+```
+
+Each target has isolated `build/<target>/` output and run directories. The original 1.20.1 JAR is named `custom-enchants-3.3.0.jar`; the other family artifacts add `-mc1.20.x` to the version. The 1.20.5/6 profile adapts the native component-based item/merchant and typed network APIs, keeping the shared enchantment mechanics, registry IDs, and valid packet fields. See [family target profiles and verification](gradle/verification/README.md) and [compatibility adapters](src/compat/README.md).

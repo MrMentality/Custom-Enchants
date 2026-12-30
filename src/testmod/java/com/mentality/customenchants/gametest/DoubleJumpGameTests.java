@@ -10,10 +10,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
-import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerPlayer;
@@ -320,9 +318,9 @@ public final class DoubleJumpGameTests implements FabricGameTest {
         // to true. Use the same dummy connection registration with an ordinary
         // ServerPlayer so creative/spectator/normal eligibility is real.
         UUID id = UUID.randomUUID();
-        ServerPlayer p = new ServerPlayer(server, level, new GameProfile(id, "ce-jump-" + id.toString().substring(0, 8)));
+        ServerPlayer p = GameTestCompat.createPlayer(server, level, new GameProfile(id, "ce-jump-" + id.toString().substring(0, 8)));
         CaptureConnection connection = new CaptureConnection(p.getId());
-        server.getPlayerList().placeNewPlayer(connection, p);
+        GameTestCompat.placePlayer(server, connection, p);
         p.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
         p.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(x, 8, z))));
         helper.assertTrue(!p.isCreative() && !p.isSpectator(), "fixture must be actual survival ServerPlayer");
@@ -333,7 +331,7 @@ public final class DoubleJumpGameTests implements FabricGameTest {
         @Override
         public void close() {
             DoubleJumpServerHandler.clear(player.getUUID());
-            player.getServer().getPlayerList().remove(player);
+            GameTestCompat.removePlayer(player);
         }
     }
 
@@ -365,28 +363,25 @@ public final class DoubleJumpGameTests implements FabricGameTest {
         }
     }
 
-    private static final class CaptureConnection extends Connection {
+    private static final class CaptureConnection extends GameTestCompat.CapturingConnection {
         private final int ownerId;
         private final List<Object> events = new ArrayList<>();
 
         CaptureConnection(int id) {
-            super(PacketFlow.SERVERBOUND);
+            super();
             ownerId = id;
         }
 
         @Override
-        public void send(Packet<?> packet, PacketSendListener listener) {
-            if (packet instanceof ClientboundCustomPayloadPacket payload
-                    && payload.getIdentifier().equals(DoubleJumpServerHandler.DOUBLE_JUMP_APPROVED_PACKET)) {
-                var data = payload.getData();
-                if (data.readableBytes() != 32) throw new IllegalStateException("Wrong Double Jump approval packet length");
-                int i = data.readerIndex();
-                events.add(new Approval(data.getLong(i), data.getDouble(i + 8),
-                        data.getDouble(i + 16), data.getDouble(i + 24)));
+        protected void capture(Packet<?> packet) {
+            byte[] bytes = GameTestCompat.payloadBytes(packet, DoubleJumpServerHandler.DOUBLE_JUMP_APPROVED_PACKET);
+            if (bytes != null) {
+                if (bytes.length != 32) throw new IllegalStateException("Wrong Double Jump approval packet length");
+                var data = java.nio.ByteBuffer.wrap(bytes);
+                events.add(new Approval(data.getLong(), data.getDouble(), data.getDouble(), data.getDouble()));
             } else if (packet instanceof ClientboundSetEntityMotionPacket motion && motion.getId() == ownerId) {
                 events.add(Motion.from(motion));
             }
-            super.send(packet, listener);
         }
 
         long approvalCount() {

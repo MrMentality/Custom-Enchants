@@ -1,11 +1,9 @@
 package com.mentality.customenchants.trade;
 
 import com.mentality.customenchants.enchantment.ModEnchantments;
-import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.trading.MerchantOffer;
 
 import java.util.List;
@@ -26,8 +24,7 @@ public record ShieldTradeDefinition(Enchantment enchantment, int bookLevel, int 
     }
 
     public MerchantOffer createOffer() {
-        ItemStack book = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, bookLevel));
-        return new MerchantOffer(new ItemStack(Items.EMERALD, emeralds), book,
-                maxUses, villagerXp, priceMultiplier);
+        ItemStack book = TradeItemCompat.createBook(enchantment, bookLevel);
+        return TradeItemCompat.createOffer(emeralds, false, book, maxUses, villagerXp, priceMultiplier);
     }
 }

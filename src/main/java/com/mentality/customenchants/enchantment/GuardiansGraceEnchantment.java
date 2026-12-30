@@ -4,18 +4,12 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentCategory;
 
-public class GuardiansGraceEnchantment extends Enchantment {
+public class GuardiansGraceEnchantment extends CompatibleEnchantment {
 
     public GuardiansGraceEnchantment() {
-        super(Rarity.RARE, EnchantmentCategory.BREAKABLE,
+        super(EnchantmentProfile.Rarity.RARE, EnchantmentProfile.Category.BREAKABLE, 3,
                 new EquipmentSlot[]{EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND});
-    }
-
-    @Override
-    public int getMaxLevel() {
-        return 3;
     }
 
     @Override
