@@ -1,41 +1,45 @@
 ---
-description: "Update the mod wiki (wiki/index.html) to match the latest mod version. Use when: updating wiki, wiki outdated, new enchantment added, version changed, sync wiki with mod."
+description: "Update the mod wiki on the separate wiki branch to match the latest mod version. Use when: updating wiki, wiki outdated, new enchantment added, version changed, sync wiki with mod."
 name: "Update Mod Wiki"
 argument-hint: "Optional: brief description of what changed (e.g. 'added Frost Blade enchantment')"
 agent: "agent"
 ---
 
-You are updating the **Mentalitys | Custom Enchantments** wiki site located at `wiki/index.html`.
+You are updating the **Mentalitys | Custom Enchantments** wiki site maintained on the separate `wiki` branch. Verify the actual HTML path in that branch before changing it; maintenance branches keep source documentation in `docs/`.
 
 ## Step 1 — Read source files in parallel
 
 Read ALL of the following files before making any changes:
 
 - [gradle.properties](../../gradle.properties) — current `mod_version`
-- [README.md](../../README.md) — full enchantment list with stats (English)
-- [README_RU.md](../../README_RU.md) — full enchantment list with stats (Russian)
-- [CHANGELOG.md](../../CHANGELOG.md) — version history (Russian)
-- [CHANGELOG_EN.md](../../CHANGELOG_EN.md) — version history (English)
-- [wiki/index.html](../index.html) — current wiki to update
+- [README.md](../../README.md) — branch and installation overview
+- [Documentation index](../../docs/README.md) — source guides
+- [ENCHANTMENTS.md](../../docs/ENCHANTMENTS.md) — enchantment reference (English)
+- [ENCHANTMENTS_RU.md](../../docs/ENCHANTMENTS_RU.md) — enchantment reference (Russian)
+- [CONFIGURATION.md](../../docs/CONFIGURATION.md) — configuration values (English)
+- [CONFIGURATION_RU.md](../../docs/CONFIGURATION_RU.md) — configuration values (Russian)
+- [CHANGELOG.md](../../docs/CHANGELOG.md) — version history (Russian)
+- [CHANGELOG_EN.md](../../docs/CHANGELOG_EN.md) — version history (English)
+- [wiki branch](https://github.com/MrMentality/Custom-Enchants/tree/wiki) — separate wiki source to inspect
 
 ## Step 2 — Diff: find what is missing or outdated
 
 Compare source files against the current wiki and build a checklist:
 
 - [ ] **Version** — does `v{mod_version}` appear in: header `.site-subtitle`, footer `.footer-copy`, badge `.badge-version`?
-- [ ] **New enchantments** — are all enchantments from README present as `<article class="enchant-card">` blocks?
+- [ ] **New enchantments** — are all enchantments from the enchantment guide present as `<article class="enchant-card">` blocks?
   - Each card must have `data-category` set to one of: `weapon`, `tool`, `armor`, `ranged`
   - Each card must have **both** `data-en` and `data-ru hidden` text variants for: title, tags, description, slot line, table headers/cells, and notes
   - The `.card-sub` span (EN name shown in RU mode) must have `data-ru` attribute
-- [ ] **Enchantment stats** — do existing card tables match README values (levels, durations, chances, radii)?
-- [ ] **Incompatibilities** — do card notes match current README incompatibility rules?
-- [ ] **Villager trades table** (`#view-trades`) — are all enchantment levels present with correct tier and price from README?
+- [ ] **Enchantment stats** — do existing card tables match enchantment/configuration guide values (levels, durations, chances, radii)?
+- [ ] **Incompatibilities** — do card notes match the current enchantment guide incompatibility rules?
+- [ ] **Villager trades table** (`#view-trades`) — are all enchantment levels present with correct tier and price from the enchantment guide?
 - [ ] **Changelog** — does `#changelog-section` contain an entry for the latest version? Are new entries added at the top (inside `<details open>`)?
 - [ ] **Nav filter buttons** — if a new category was introduced, is a filter button present?
 
 ## Step 3 — Apply all changes
 
-Edit `wiki/index.html` directly. Follow these rules strictly:
+Edit the verified wiki HTML in its separate checked-out branch. Follow these rules strictly:
 
 ### Enchantment card template
 Every new card must follow this structure exactly:

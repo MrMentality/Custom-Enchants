@@ -33,8 +33,8 @@ Expected artifact: `custom-enchants-3.3.0-mc1.21.1.jar`. Planned tag:
 All 19 enchantments, stable IDs, existing settings and balance values remain.
 This branch retains its pinned Fabric Loader 0.19.3, Fabric API
 0.116.15+1.21.1, Cloth Config 15.0.140 and optional Mod Menu 11.0.4.
-Use matching builds on the server and clients. See the [enchantment reference](ENCHANTMENTS.md)
-and [configuration guide](CONFIGURATION.md).
+Use matching builds on the server and clients. See the [enchantment reference](../ENCHANTMENTS.md)
+and [configuration guide](../CONFIGURATION.md).
 
 The identical gameplay source was accepted in-game and verified with
 107/107 JUnit, 25/25 evidence-checker fixtures, 31/31 real Fabric GameTests
@@ -45,4 +45,4 @@ the controlled identical-JAR repetition finished normally. The 3.3.0 version
 preparation changes only release metadata/docs; the official Gradle/Loom build
 and owner CI remain publication gates, distinct from private mapped test artifacts.
 
-Author: **MrMentality** · License: [GPL-3.0-only](LICENSE).
+Author: **MrMentality** · License: [GPL-3.0-only](../../LICENSE).

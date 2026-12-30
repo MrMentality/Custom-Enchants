@@ -7,7 +7,7 @@ All notable changes to the **Mentalitys | Custom Enchantments** mod are document
 
 Prepared release for Minecraft 1.21.1 / Fabric / Java 21; mod version 3.3.0.
 Pinned dependencies are unchanged. Publication is pending; see the
-[3.3.0 release notes](RELEASE_NOTES_3.3.0.md).
+[3.3.0 release notes](releases/RELEASE_NOTES_3.3.0.md).
 
 ### Gameplay fixes
 
@@ -46,7 +46,7 @@ Pinned dependencies are unchanged. Publication is pending; see the
 
 Minecraft 1.21.1 port of the 3.1.0 release (branch `3.1/1.21.1`). Same mod version (`3.1.0`),
 same enchantment IDs/translation/config keys, full parity audit against 1.20.1 — see
-[RELEASE_NOTES_3.1.0_MC1.21.1.md](RELEASE_NOTES_3.1.0_MC1.21.1.md) for the complete breakdown.
+[RELEASE_NOTES_3.1.0_MC1.21.1.md](releases/RELEASE_NOTES_3.1.0_MC1.21.1.md) for the complete breakdown.
 
 ### Toolchain
 

@@ -35,7 +35,7 @@ item applicability, and incompatibilities are enforced by the registered
 enchantment definitions; this document does not promise unsupported combinations.
 
 The current branch has focused native GameTests and unit/contract coverage;
-see the [verification guide](gradle/verification/README.md). Arbitrary third-party
+see the [verification guide](../gradle/verification/README.md). Arbitrary third-party
 protection/loot mods and exhaustive multiplayer/loot/trade/anvil combinations
 are not promised compatible.
 
