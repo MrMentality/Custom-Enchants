@@ -6,40 +6,83 @@
 
 **Mine a 3×3 tunnel, jump again in mid-air, or call down lightning with a bow.**
 
+![Version](https://img.shields.io/badge/Version-3.3.0-blue?style=flat-square)
 ![Loader](https://img.shields.io/badge/Loader-Fabric-DBB68B?style=flat-square)
-[![Build](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml)
 [![GitHub](https://img.shields.io/badge/GitHub-Releases-24292F?style=flat-square&logo=github)](https://github.com/MrMentality/Custom-Enchants/releases)
 [![Modrinth](https://img.shields.io/badge/Modrinth-Project-1BD96A?style=flat-square&logo=modrinth)](https://modrinth.com/mod/mentalitys-custom-enchants)
+[![License](https://img.shields.io/badge/License-GPL--3.0--only-blue?style=flat-square)](LICENSE)
 
-[Русская версия](docs/README_RU.md) · [Enchantment guide](docs/ENCHANTMENTS.md) · [Configuration](docs/CONFIGURATION.md)
+[Русская версия](docs/README_RU.md) · [Enchantments](docs/ENCHANTMENTS.md) · [Configuration](docs/CONFIGURATION.md)
 
 </div>
 
-Nineteen configurable enchantments for weapons, tools and armor. You can apply an enchanted book at an anvil; custom books share the normal librarian enchanted-book roll rather than adding a second book slot.
+Nineteen configurable enchantments for weapons, tools and armor.
+Apply enchanted books at an anvil or obtain them from librarians, whose normal enchanted-book trade slots include the mod's books.
 
-## A few enchantments to try
+## Features
 
-- **Drill** mines a 3×3 plane. Sneak to switch back to a single block without changing tools.
-- **Double Jump** on boots gives you a second jump before you land. On 1.21.x, movement is predicted locally and the server validates it without adding a second impulse when the approval arrives.
-- **Lumberjack + Magnet** fells natural trees, brings back linked log drops even from a tall canopy, and leaves normal decay loot on the ground. The chain stops when the axe breaks or is replaced, respecting normal tool wear.
-- **Sky Rage** can summon lightning with an arrow during a thunderstorm if the target has open sky above it.
+- **Drill** mines a 3×3 plane. Sneak to mine a single block again.
+- **Double Jump** on boots gives you one extra jump before landing.
+- **Lumberjack + Magnet** fells natural trees and collects linked log drops even from tall trees. Unsupported natural leaves decay quickly with normal drops; felling stops if the axe breaks or is replaced.
+- **Sky Rage** can summon lightning with an arrow during a thunderstorm when the target has open sky above it.
 - **Kinetic Discharge** on an elytra knocks nearby mobs back when you land at speed.
+
+See the [complete enchantment guide](docs/ENCHANTMENTS.md) for all 19 enchantments, compatible items, levels, conflicts and acquisition rules.
+
+## Supported versions
+
+| Minecraft | Java | Source branch | CI | Build artifact |
+| --- | --- | --- | --- | --- |
+| 1.21.11 | 21 | [`main`](https://github.com/MrMentality/Custom-Enchants/tree/main) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3Amain) | `custom-enchants-3.3.0-mc1.21.11.jar` |
+| 1.21.1 | 21 | [`3.3/1.21.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.21.1) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=3.3%2F1.21.1)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3A3.3%2F1.21.1) | `custom-enchants-3.3.0-mc1.21.1.jar` |
+| 1.20.1 | 17 | [`3.3/1.20.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.20.1) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=3.3%2F1.20.1)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3A3.3%2F1.20.1) | `custom-enchants-3.3.0.jar` |
+
+### Dependencies
+
+Minimum versions for each Minecraft version:
+
+| Minecraft | Fabric Loader | [Fabric API](https://modrinth.com/mod/fabric-api) | [Cloth Config](https://modrinth.com/mod/cloth-config) | [Mod Menu](https://modrinth.com/mod/modmenu) (optional) |
+| --- | --- | --- | --- | --- |
+| 1.21.11 | 0.19.3 | 0.141.6+1.21.11 | 21.11.153 | 17.0.0 |
+| 1.21.1 | 0.19.3 | 0.116.15+1.21.1 | 15.0.140 | 11.0.4 |
+| 1.20.1 | 0.18.4 | 0.92.7+1.20.1 | 11.1.118 | 7.2.2 |
 
 ## Installation
 
-1. Choose the JAR that matches your Minecraft version. The source branches prepare version **3.3.0** for all three existing Minecraft versions. The following table identifies the new build artifacts and links to the releases published before 3.3.0; use the [releases page](https://github.com/MrMentality/Custom-Enchants/releases) for available downloads.
+1. Choose the file for your Minecraft version from [GitHub Releases](https://github.com/MrMentality/Custom-Enchants/releases) or build it from the matching source branch below.
+2. Install Fabric Loader, Fabric API and Cloth Config for that version. Place the mod and its dependencies in `mods/`.
+3. For multiplayer, install matching compatible builds on the server and each client. Optionally install Mod Menu on the client to open the configuration screen.
 
-   | Minecraft | Java | Source | 3.3.0 JAR | Previous published release |
-   | --- | --- | --- | --- | --- |
-   | 1.21.11 | 21 | [`main`](https://github.com/MrMentality/Custom-Enchants/tree/main) | `custom-enchants-3.3.0-mc1.21.11.jar` | [3.2.5 for 1.21.11](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.5-mc1.21.11) |
-   | 1.21.1 | 21 | [`3.3/1.21.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.21.1) | `custom-enchants-3.3.0-mc1.21.1.jar` | [3.2.5 for 1.21.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.5-mc1.21.1) |
-   | 1.20.1 | 17 | [`3.3/1.20.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.20.1) | `custom-enchants-3.3.0.jar` | [3.2.4 for 1.20.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.4) |
+Gameplay settings are stored in `config/custom-enchants.json`. The server controls gameplay; changing a local client file does not configure a remote server.
 
-2. Install Fabric Loader for that version. Put the mod, [Fabric API](https://modrinth.com/mod/fabric-api) and [Cloth Config](https://modrinth.com/mod/cloth-config) in `mods/`. For multiplayer, set up the server and each client with matching versions.
-3. Optionally install [Mod Menu](https://modrinth.com/mod/modmenu) on the client to open the configuration screen. Gameplay settings live in `config/custom-enchants.json`; editing a client file does not configure a remote server.
+## Build from source
 
-## Learn more
+Use the matching source branch, the Java version listed above, Python 3.8+ for verification tools, and the included Gradle wrapper.
 
-[Current documentation](docs/README.md) · [3.3.0 release notes](docs/releases/RELEASE_NOTES_3.3.0.md) · [Report an issue](https://github.com/MrMentality/Custom-Enchants/issues)
+```bash
+./gradlew --no-daemon clean test check build verifyReleaseJar
+```
 
-Contributions are distributed under [GPL-3.0-only](LICENSE).
+The remapped JAR is in `build/libs/` under the name in the version table.
+
+Additional verification:
+
+```bash
+./gradlew --no-daemon gameTest
+./gradlew --no-daemon dedicatedServerSmoke
+```
+
+See the [verification guide](gradle/verification/README.md) for the scope of each check. Dedicated initialization smoke stops at the EULA gate; it is not a full gameplay test.
+
+## Documentation
+
+- [Documentation index](docs/README.md)
+- [Enchantment guide](docs/ENCHANTMENTS.md)
+- [Configuration reference](docs/CONFIGURATION.md)
+- [Source branches](docs/BRANCHES.md)
+- [Changelog](docs/CHANGELOG_EN.md) · [Release notes](docs/releases/README.md)
+- [Report an issue](https://github.com/MrMentality/Custom-Enchants/issues)
+
+## License
+
+Maintained by **MrMentality**. [GPL-3.0-only](LICENSE).
