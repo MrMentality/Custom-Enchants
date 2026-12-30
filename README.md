@@ -31,21 +31,21 @@ See the [complete enchantment guide](docs/ENCHANTMENTS.md) for all 19 enchantmen
 
 ## Supported versions
 
-| Minecraft | Java | Source branch | CI | Build artifact |
-| --- | --- | --- | --- | --- |
-| 1.21.11 | 21 | [`main`](https://github.com/MrMentality/Custom-Enchants/tree/main) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3Amain) | `custom-enchants-3.3.0-mc1.21.11.jar` |
-| 1.21.1 | 21 | [`3.3/1.21.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.21.1) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=3.3%2F1.21.1)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3A3.3%2F1.21.1) | `custom-enchants-3.3.0-mc1.21.1.jar` |
-| 1.20.1 | 17 | [`3.3/1.20.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.20.1) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=3.3%2F1.20.1)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3A3.3%2F1.20.1) | `custom-enchants-3.3.0.jar` |
+The source families provide a separate build for each exact Minecraft version. The mod version is **3.3.0**, for Fabric.
+
+| Minecraft | Java | Source branch | CI |
+| --- | --- | --- | --- |
+| 1.20.1–1.20.4 | 17 | [`mc/1.20`](https://github.com/MrMentality/Custom-Enchants/tree/mc/1.20) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=mc%2F1.20)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3Amc%2F1.20) |
+| 1.20.5–1.20.6 | 21 | [`mc/1.20`](https://github.com/MrMentality/Custom-Enchants/tree/mc/1.20) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=mc%2F1.20)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3Amc%2F1.20) |
+| 1.21–1.21.11 | 21 | [`mc/1.21`](https://github.com/MrMentality/Custom-Enchants/tree/mc/1.21) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=mc%2F1.21)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3Amc%2F1.21) |
+
+Published builds are available on [GitHub Releases](https://github.com/MrMentality/Custom-Enchants/releases) and [Modrinth](https://modrinth.com/mod/mentalitys-custom-enchants). The original 3.3.0 releases for [1.20.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0), [1.21.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-mc1.21.1), and [1.21.11](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-mc1.21.11) remain unchanged.
 
 ### Dependencies
 
-Minimum versions for each Minecraft version:
-
-| Minecraft | Fabric Loader | [Fabric API](https://modrinth.com/mod/fabric-api) | [Cloth Config](https://modrinth.com/mod/cloth-config) | [Mod Menu](https://modrinth.com/mod/modmenu) (optional) |
-| --- | --- | --- | --- | --- |
-| 1.21.11 | 0.19.3 | 0.141.6+1.21.11 | 21.11.153 | 17.0.0 |
-| 1.21.1 | 0.19.3 | 0.116.15+1.21.1 | 15.0.140 | 11.0.4 |
-| 1.20.1 | 0.18.4 | 0.92.7+1.20.1 | 11.1.118 | 7.2.2 |
+- Fabric Loader 0.18.4 for Minecraft 1.20.1–1.20.6; 0.19.3 for Minecraft 1.21–1.21.11.
+- [Fabric API](https://modrinth.com/mod/fabric-api) and [Cloth Config](https://modrinth.com/mod/cloth-config) are required; [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
+- Exact minimum dependency versions are listed in the [1.20 family](https://github.com/MrMentality/Custom-Enchants/blob/mc/1.20/README.md) and [1.21 family](https://github.com/MrMentality/Custom-Enchants/blob/mc/1.21/README.md) tables.
 
 ## Installation
 
@@ -57,22 +57,23 @@ Gameplay settings are stored in `config/custom-enchants.json`. The server contro
 
 ## Build from source
 
-Use the matching source branch, the Java version listed above, Python 3.8+ for verification tools, and the included Gradle wrapper.
+Choose the family branch and exact Minecraft version. Use the matching Java version, Python 3.8+ for verification tools, and the Gradle wrapper included in the selected branch. For example, Minecraft 1.20.4 (Java 17):
 
 ```bash
-./gradlew --no-daemon clean test check build verifyReleaseJar
+git switch mc/1.20
+./gradlew -PmcTarget=1.20.4 --project-cache-dir .gradle/targets/1.20.4 --no-daemon clean test check build verifyReleaseJar
 ```
 
-The remapped JAR is in `build/libs/` under the name in the version table.
-
-Additional verification:
+For Minecraft 1.21.11 (Java 21):
 
 ```bash
-./gradlew --no-daemon gameTest
-./gradlew --no-daemon dedicatedServerSmoke
+git switch mc/1.21
+./gradlew -PmcTarget=1.21.11 --project-cache-dir .gradle/targets/1.21.11 --no-daemon clean test check build verifyReleaseJar
 ```
 
-See the [verification guide](gradle/verification/README.md) for the scope of each check. Dedicated initialization smoke stops at the EULA gate; it is not a full gameplay test.
+The remapped JAR is in `build/<target>/libs/`: `custom-enchants-3.3.0-mc<target>.jar`, except Minecraft 1.20.1 (`custom-enchants-3.3.0.jar`). Use the same `-PmcTarget` and separate `--project-cache-dir` for `gameTest`, `dedicatedServerSmoke`, `runClient`, or `runServer`.
+
+[1.20 verification guide](https://github.com/MrMentality/Custom-Enchants/blob/mc/1.20/gradle/verification/README.md) · [1.21 verification guide](https://github.com/MrMentality/Custom-Enchants/blob/mc/1.21/gradle/verification/README.md). Dedicated initialization smoke stops at the EULA gate; it is not a full gameplay test.
 
 ## Documentation
 

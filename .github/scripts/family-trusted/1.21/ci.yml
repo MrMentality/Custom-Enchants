@@ -1,0 +1,165 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - "mc/1.21"
+  pull_request:
+    branches:
+      - "mc/1.21"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: validate (${{ matrix.mc }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: "1.21", java: "21" }
+          - { mc: "1.21.1", java: "21" }
+          - { mc: "1.21.2", java: "21" }
+          - { mc: "1.21.3", java: "21" }
+          - { mc: "1.21.4", java: "21" }
+          - { mc: "1.21.5", java: "21" }
+          - { mc: "1.21.6", java: "21" }
+          - { mc: "1.21.7", java: "21" }
+          - { mc: "1.21.8", java: "21" }
+          - { mc: "1.21.9", java: "21" }
+          - { mc: "1.21.10", java: "21" }
+          - { mc: "1.21.11", java: "21" }
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      MC_TARGET: ${{ matrix.mc }}
+      MC_JAVA: ${{ matrix.java }}
+      GRADLE_OPTS: >-
+        -Dorg.gradle.internal.http.connectionTimeout=60000
+        -Dorg.gradle.internal.http.socketTimeout=180000
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Java ${{ matrix.java }}
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Resolve dependencies
+        shell: bash
+        run: |
+          attempts=3
+          for attempt in $(seq 1 "$attempts"); do
+            echo "Dependency resolution attempt ${attempt}/${attempts}"
+
+            if ./gradlew -PmcTarget="$MC_TARGET" --project-cache-dir ".gradle/targets/$MC_TARGET" \
+              --no-daemon \
+              --console=plain \
+              dependencies \
+              --configuration modImplementation \
+              --stacktrace; then
+              exit 0
+            fi
+
+            if [ "$attempt" -eq "$attempts" ]; then
+              echo "Dependency resolution failed after ${attempts} attempts."
+              exit 1
+            fi
+
+            sleep_seconds=$((attempt * 20))
+            echo "Retrying in ${sleep_seconds} seconds..."
+            sleep "$sleep_seconds"
+          done
+
+      - name: Print tool versions
+        run: |
+          java -version
+          javac -version
+          python3 --version
+          ./gradlew --version
+
+      - name: Unit and contract tests
+        run: ./gradlew -PmcTarget="$MC_TARGET" --project-cache-dir ".gradle/targets/$MC_TARGET" --no-daemon --console=plain clean test --stacktrace
+
+      - name: Gradle check
+        run: ./gradlew -PmcTarget="$MC_TARGET" --project-cache-dir ".gradle/targets/$MC_TARGET" --no-daemon --console=plain check --stacktrace --warning-mode all
+
+      - name: Gradle build
+        run: ./gradlew -PmcTarget="$MC_TARGET" --project-cache-dir ".gradle/targets/$MC_TARGET" --no-daemon --console=plain build --stacktrace --warning-mode all
+
+      - name: Verify release JAR
+        run: ./gradlew -PmcTarget="$MC_TARGET" --project-cache-dir ".gradle/targets/$MC_TARGET" --no-daemon --console=plain verifyReleaseJar --stacktrace
+
+      - name: Run official Fabric GameTest
+        run: ./gradlew -PmcTarget="$MC_TARGET" --project-cache-dir ".gradle/targets/$MC_TARGET" --no-daemon --console=plain gameTest --stacktrace
+
+      - name: Run dedicated initialization smoke (EULA gate only)
+        run: ./gradlew -PmcTarget="$MC_TARGET" --project-cache-dir ".gradle/targets/$MC_TARGET" --no-daemon --console=plain dedicatedServerSmoke --stacktrace
+
+      - name: List release artifacts and hashes
+        run: |
+          find "build/$MC_TARGET/libs" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
+          sha256sum "build/$MC_TARGET/libs/"*.jar
+
+      - name: Resolve release artifact metadata
+        id: release_meta
+        shell: bash
+        run: |
+          mod_version="$(sed -n 's/^mod_version=//p' gradle.properties)"
+          suffix="-mc$MC_TARGET"
+          release_jar="build/$MC_TARGET/libs/custom-enchants-${mod_version}${suffix}.jar"
+          artifact_name="custom-enchants-${mod_version}-mc${MC_TARGET}-java${MC_JAVA}"
+
+          test -n "$mod_version"
+          test -f "$release_jar"
+
+          echo "jar=$release_jar" >> "$GITHUB_OUTPUT"
+          echo "name=$artifact_name" >> "$GITHUB_OUTPUT"
+
+      - name: Upload release JAR artifact
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.release_meta.outputs.name }}
+          path: ${{ steps.release_meta.outputs.jar }}
+          if-no-files-found: error
+
+      - name: Upload successful validation evidence
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: validation-evidence-mc${{ matrix.mc }}
+          path: |
+            build/${{ matrix.mc }}/test-results/test/TEST-*.xml
+            build/${{ matrix.mc }}/reports/gametest/results.xml
+            build/${{ matrix.mc }}/dedicated-server-smoke/logs/latest.log
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload validation diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-diagnostics-mc${{ matrix.mc }}
+          path: |
+            build/${{ matrix.mc }}/reports/tests/**
+            build/${{ matrix.mc }}/test-results/**
+            build/${{ matrix.mc }}/reports/gametest/**
+            build/${{ matrix.mc }}/gametest/logs/latest.log
+            build/${{ matrix.mc }}/gametest/crash-reports/*.txt
+            build/${{ matrix.mc }}/dedicated-server-smoke/logs/latest.log
+            build/${{ matrix.mc }}/dedicated-server-smoke/crash-reports/*.txt
+          if-no-files-found: ignore

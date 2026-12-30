@@ -1,0 +1,88 @@
+name: Publish family Modrinth version
+run-name: 'Modrinth ${{ inputs.version }} / Minecraft ${{ inputs.minecraft }}'
+
+on:
+  workflow_dispatch:
+    inputs:
+      minecraft:
+        description: 'One exact Minecraft target from the already published family release'
+        type: choice
+        required: true
+        options:
+          - '1.20.1'
+          - '1.20.2'
+          - '1.20.3'
+          - '1.20.4'
+          - '1.20.5'
+          - '1.20.6'
+          - '1.21'
+          - '1.21.1'
+          - '1.21.2'
+          - '1.21.3'
+          - '1.21.4'
+          - '1.21.5'
+          - '1.21.6'
+          - '1.21.7'
+          - '1.21.8'
+          - '1.21.9'
+          - '1.21.10'
+          - '1.21.11'
+      version:
+        description: 'Exact stable mod version; 3.3.0 legacy targets are excluded'
+        type: string
+        required: true
+        default: '3.3.0'
+      expected_commit:
+        description: 'Exact commit SHA of the published family release tag (peeled)'
+        type: string
+        required: true
+      expected_jar_sha256:
+        description: 'Exact selected JAR SHA-256 from the reviewed family release'
+        type: string
+        required: true
+      owner_approved:
+        description: 'I authorize one PUBLIC Modrinth version for this exact target and JAR'
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+# Same per-version, per-target group as the existing standalone publisher.
+concurrency:
+  group: modrinth-${{ inputs.minecraft }}-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'MrMentality/Custom-Enchants' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'MrMentality' && github.triggering_actor == 'MrMentality' &&
+      inputs.owner_approved
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Checkout trusted workflow source
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test family publication guard
+        run: python3 -B -m unittest discover -s .github/scripts -p 'test_family_release.py' -v
+      - name: Verify published family release and upload one exact JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          RELEASE_MC: ${{ inputs.minecraft }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          EXPECTED_JAR_SHA256: ${{ inputs.expected_jar_sha256 }}
+          OWNER_APPROVED: ${{ inputs.owner_approved }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: python3 -B .github/scripts/family_release.py publish

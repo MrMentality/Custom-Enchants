@@ -1,0 +1,70 @@
+name: Owner family release draft
+run-name: 'Family draft ${{ inputs.version }} / Minecraft ${{ inputs.family }}'
+
+on:
+  workflow_dispatch:
+    inputs:
+      family:
+        description: 'Validated family branch (mc/1.20 or mc/1.21)'
+        type: choice
+        required: true
+        options:
+          - '1.20'
+          - '1.21'
+      version:
+        description: 'Exact stable mod version on this family branch'
+        type: string
+        required: true
+        default: '3.3.0'
+      expected_commit:
+        description: 'Exact 40-character current family branch commit SHA'
+        type: string
+        required: true
+      ci_run_id:
+        description: 'Successful full family CI run ID for that branch and commit'
+        type: string
+        required: true
+      owner_approved:
+        description: 'I authorize one GitHub DRAFT release with the exact selected family artifacts'
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: family-release-draft-${{ inputs.family }}-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: >-
+      github.repository == 'MrMentality/Custom-Enchants' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'MrMentality' && github.triggering_actor == 'MrMentality' &&
+      inputs.owner_approved
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Checkout trusted workflow source
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test family release guard
+        run: python3 -B -m unittest discover -s .github/scripts -p 'test_family_release.py' -v
+      - name: Verify family CI and create draft release only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_FAMILY: ${{ inputs.family }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+          OWNER_APPROVED: ${{ inputs.owner_approved }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: python3 -B .github/scripts/family_release.py draft

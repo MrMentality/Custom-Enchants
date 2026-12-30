@@ -24,6 +24,11 @@ Thumbs.db
 !/docs/DOUBLE_JUMP_HOTFIX_3.2.5.md
 !/docs/ENCHANTMENTS.md
 !/docs/ENCHANTMENTS_RU.md
+!/docs/FAMILY_RELEASE.ru.md
+!/docs/release-tools/
+/docs/release-tools/*
+!/docs/release-tools/owner-family-dispatch.py
+!/docs/release-tools/owner-family-stage.py
 !/docs/README.md
 !/docs/README_RU.md
 !/docs/releases/

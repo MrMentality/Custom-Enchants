@@ -31,21 +31,21 @@
 
 ## Поддерживаемые версии
 
-| Minecraft | Java | Ветка исходников | CI | Файл сборки |
-| --- | --- | --- | --- | --- |
-| 1.21.11 | 21 | [`main`](https://github.com/MrMentality/Custom-Enchants/tree/main) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3Amain) | `custom-enchants-3.3.0-mc1.21.11.jar` |
-| 1.21.1 | 21 | [`3.3/1.21.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.21.1) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=3.3%2F1.21.1)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3A3.3%2F1.21.1) | `custom-enchants-3.3.0-mc1.21.1.jar` |
-| 1.20.1 | 17 | [`3.3/1.20.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.20.1) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=3.3%2F1.20.1)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3A3.3%2F1.20.1) | `custom-enchants-3.3.0.jar` |
+Семейства исходников содержат отдельные сборки для каждой точной версии Minecraft. Версия мода — **3.3.0**, загрузчик — Fabric.
+
+| Minecraft | Java | Ветка исходников | CI |
+| --- | --- | --- | --- |
+| 1.20.1–1.20.4 | 17 | [`mc/1.20`](https://github.com/MrMentality/Custom-Enchants/tree/mc/1.20) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=mc%2F1.20)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3Amc%2F1.20) |
+| 1.20.5–1.20.6 | 21 | [`mc/1.20`](https://github.com/MrMentality/Custom-Enchants/tree/mc/1.20) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=mc%2F1.20)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3Amc%2F1.20) |
+| 1.21–1.21.11 | 21 | [`mc/1.21`](https://github.com/MrMentality/Custom-Enchants/tree/mc/1.21) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=mc%2F1.21)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3Amc%2F1.21) |
+
+Готовые опубликованные сборки доступны на [GitHub Releases](https://github.com/MrMentality/Custom-Enchants/releases) и [Modrinth](https://modrinth.com/mod/mentalitys-custom-enchants). Исходные релизы 3.3.0 для [1.20.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0), [1.21.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-mc1.21.1) и [1.21.11](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-mc1.21.11) сохраняются без изменений.
 
 ### Зависимости
 
-Минимальные версии для каждой версии Minecraft:
-
-| Minecraft | Fabric Loader | [Fabric API](https://modrinth.com/mod/fabric-api) | [Cloth Config](https://modrinth.com/mod/cloth-config) | [Mod Menu](https://modrinth.com/mod/modmenu) (необязательно) |
-| --- | --- | --- | --- | --- |
-| 1.21.11 | 0.19.3 | 0.141.6+1.21.11 | 21.11.153 | 17.0.0 |
-| 1.21.1 | 0.19.3 | 0.116.15+1.21.1 | 15.0.140 | 11.0.4 |
-| 1.20.1 | 0.18.4 | 0.92.7+1.20.1 | 11.1.118 | 7.2.2 |
+- Fabric Loader 0.18.4 для Minecraft 1.20.1–1.20.6; 0.19.3 для Minecraft 1.21–1.21.11.
+- [Fabric API](https://modrinth.com/mod/fabric-api) и [Cloth Config](https://modrinth.com/mod/cloth-config) обязательны; [Mod Menu](https://modrinth.com/mod/modmenu) необязателен.
+- Точные минимальные версии зависимостей приведены в таблицах [семейства 1.20](https://github.com/MrMentality/Custom-Enchants/blob/mc/1.20/README.md) и [семейства 1.21](https://github.com/MrMentality/Custom-Enchants/blob/mc/1.21/README.md).
 
 ## Установка
 
@@ -57,22 +57,23 @@
 
 ## Сборка из исходников
 
-Используйте соответствующую ветку, указанную в таблице версию Java, Python 3.8+ для инструментов проверки и Gradle Wrapper из репозитория.
+Выберите ветку семейства и точную версию Minecraft. Используйте соответствующую версию Java, Python 3.8+ для инструментов проверки и Gradle Wrapper из выбранной ветки. Например, для Minecraft 1.20.4 (Java 17):
 
 ```bash
-./gradlew --no-daemon clean test check build verifyReleaseJar
+git switch mc/1.20
+./gradlew -PmcTarget=1.20.4 --project-cache-dir .gradle/targets/1.20.4 --no-daemon clean test check build verifyReleaseJar
 ```
 
-Готовый remapped JAR находится в `build/libs/` под именем из таблицы версий.
-
-Дополнительные проверки:
+Для Minecraft 1.21.11 (Java 21):
 
 ```bash
-./gradlew --no-daemon gameTest
-./gradlew --no-daemon dedicatedServerSmoke
+git switch mc/1.21
+./gradlew -PmcTarget=1.21.11 --project-cache-dir .gradle/targets/1.21.11 --no-daemon clean test check build verifyReleaseJar
 ```
 
-[Руководство по проверкам](../gradle/verification/README.md) объясняет назначение каждой команды. Проверка инициализации выделенного сервера останавливается на EULA и не заменяет полноценную игровую проверку.
+Готовый remapped JAR находится в `build/<target>/libs/`: `custom-enchants-3.3.0-mc<target>.jar`, кроме Minecraft 1.20.1 (`custom-enchants-3.3.0.jar`). Укажите тот же `-PmcTarget` и отдельный `--project-cache-dir` для `gameTest`, `dedicatedServerSmoke`, `runClient` или `runServer`.
+
+[Проверки 1.20](https://github.com/MrMentality/Custom-Enchants/blob/mc/1.20/gradle/verification/README.md) · [Проверки 1.21](https://github.com/MrMentality/Custom-Enchants/blob/mc/1.21/gradle/verification/README.md). Проверка инициализации выделенного сервера останавливается на EULA и не заменяет полноценную игровую проверку.
 
 ## Документация
 
