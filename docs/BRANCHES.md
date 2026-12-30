@@ -1,21 +1,13 @@
-# Branch map
+# Source branches / Ветки исходников
 
-| Branch | Minecraft | Java | Purpose |
+| Minecraft | Java | Branch | Build artifact (3.3.0) |
 | --- | --- | --- | --- |
-| [`main`](https://github.com/MrMentality/Custom-Enchants/tree/main) | 1.21.11 | 21 | Current source and development |
-| [`3.3/1.21.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.21.1) | 1.21.1 | 21 | Maintenance source |
-| [`3.3/1.20.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.20.1) | 1.20.1 | 17 | Maintenance source (this branch) |
-| [`wiki`](https://github.com/MrMentality/Custom-Enchants/tree/wiki) | — | — | Bilingual wiki (separate source) |
+| 1.21.11 | 21 | [`main`](https://github.com/MrMentality/Custom-Enchants/tree/main) | `custom-enchants-3.3.0-mc1.21.11.jar` |
+| 1.21.1 | 21 | [`3.3/1.21.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.21.1) | `custom-enchants-3.3.0-mc1.21.1.jar` |
+| 1.20.1 | 17 | [`3.3/1.20.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.20.1) | `custom-enchants-3.3.0.jar` |
 
-The three source branches use mod version **3.3.0**. Build and install only the JAR
-for your Minecraft version:
+Main is the primary development branch. The version-specific branches maintain compatibility with earlier Minecraft versions. The wiki has its own separate [source branch](https://github.com/MrMentality/Custom-Enchants/tree/wiki).
 
-| Minecraft | JAR |
-| --- | --- |
-| 1.21.11 | `custom-enchants-3.3.0-mc1.21.11.jar` |
-| 1.21.1 | `custom-enchants-3.3.0-mc1.21.1.jar` |
-| 1.20.1 | `custom-enchants-3.3.0.jar` |
+Choose the branch and Java version matching your game. See the [build instructions](../README.md#build-from-source) and [release archive](releases/README.md).
 
-Published older release tags are immutable snapshots. A maintenance branch name
-may change without changing an older release tag or its historical notes. Use the
-[releases page](https://github.com/MrMentality/Custom-Enchants/releases) for available downloads.
+Основная ветка — main. Остальные ветки поддерживают указанные версии Minecraft. Выберите соответствующую версию Java и исходники. [Инструкция по сборке](README_RU.md) · [Архив версий](releases/README.md).
