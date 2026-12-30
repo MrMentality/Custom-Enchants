@@ -32,8 +32,8 @@ Nineteen configurable enchantments for weapons, tools and armor. You can apply a
    | Minecraft | Java | Source | 3.3.0 JAR | Previous published release |
    | --- | --- | --- | --- | --- |
    | 1.21.11 | 21 | [`main`](https://github.com/MrMentality/Custom-Enchants/tree/main) | `custom-enchants-3.3.0-mc1.21.11.jar` | [3.2.5 for 1.21.11](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.5-mc1.21.11) |
-   | 1.21.1 | 21 | [`3.2/1.21.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.2/1.21.1) | `custom-enchants-3.3.0-mc1.21.1.jar` | [3.2.5 for 1.21.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.5-mc1.21.1) |
-   | 1.20.1 | 17 | [`3.2/1.20.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.2/1.20.1) | `custom-enchants-3.3.0.jar` | [3.2.4 for 1.20.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.4) |
+   | 1.21.1 | 21 | [`3.3/1.21.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.21.1) | `custom-enchants-3.3.0-mc1.21.1.jar` | [3.2.5 for 1.21.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.5-mc1.21.1) |
+   | 1.20.1 | 17 | [`3.3/1.20.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.20.1) | `custom-enchants-3.3.0.jar` | [3.2.4 for 1.20.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.4) |
 
 2. Install Fabric Loader for that version. Put the mod, [Fabric API](https://modrinth.com/mod/fabric-api) and [Cloth Config](https://modrinth.com/mod/cloth-config) in `mods/`. For multiplayer, set up the server and each client with matching versions.
 3. Optionally install [Mod Menu](https://modrinth.com/mod/modmenu) on the client to open the configuration screen. Gameplay settings live in `config/custom-enchants.json`; editing a client file does not configure a remote server.

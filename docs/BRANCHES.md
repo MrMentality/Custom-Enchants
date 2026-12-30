@@ -3,8 +3,8 @@
 | Branch | Purpose |
 | --- | --- |
 | `main` | Current Minecraft 1.21.11 source and development |
-| `3.2/1.20.1` | Current Minecraft 1.20.1 source and maintenance |
-| `3.2/1.21.1` | Current Minecraft 1.21.1 source and maintenance |
+| `3.3/1.20.1` | Current Minecraft 1.20.1 source and maintenance |
+| `3.3/1.21.1` | Current Minecraft 1.21.1 source and maintenance |
 | `wiki` | HTML source for the bilingual wiki |
 | `backup/main-before-restructure-2026-11-16` | Snapshot from before the branch reorganization |
 

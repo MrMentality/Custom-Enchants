@@ -32,8 +32,8 @@
    | Minecraft | Java | Исходники | JAR 3.3.0 | Предыдущий релиз |
    | --- | --- | --- | --- | --- |
    | 1.21.11 | 21 | [`main`](https://github.com/MrMentality/Custom-Enchants/tree/main) | `custom-enchants-3.3.0-mc1.21.11.jar` | [3.2.5 для 1.21.11](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.5-mc1.21.11) |
-   | 1.21.1 | 21 | [`3.2/1.21.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.2/1.21.1) | `custom-enchants-3.3.0-mc1.21.1.jar` | [3.2.5 для 1.21.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.5-mc1.21.1) |
-   | 1.20.1 | 17 | [`3.2/1.20.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.2/1.20.1) | `custom-enchants-3.3.0.jar` | [3.2.4 для 1.20.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.4) |
+   | 1.21.1 | 21 | [`3.3/1.21.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.21.1) | `custom-enchants-3.3.0-mc1.21.1.jar` | [3.2.5 для 1.21.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.5-mc1.21.1) |
+   | 1.20.1 | 17 | [`3.3/1.20.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.3/1.20.1) | `custom-enchants-3.3.0.jar` | [3.2.4 для 1.20.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.4) |
 
 2. Установите Fabric Loader для выбранной версии. Поместите мод, [Fabric API](https://modrinth.com/mod/fabric-api) и [Cloth Config](https://modrinth.com/mod/cloth-config) в папку `mods/`. Для сетевой игры установите соответствующие версии на сервер и на клиенты игроков.
 3. По желанию добавьте [Mod Menu](https://modrinth.com/mod/modmenu) на клиент, чтобы открывать экран настроек. Файл параметров: `config/custom-enchants.json`. Изменение файла на клиенте не меняет настройки удалённого сервера.
