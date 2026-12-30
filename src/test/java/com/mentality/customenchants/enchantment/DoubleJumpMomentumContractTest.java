@@ -19,11 +19,13 @@ class DoubleJumpMomentumContractTest {
         assertTrue(server.contains("-Mth.sin(yawRadians) * VANILLA_SPRINT_JUMP_IMPULSE"));
         assertTrue(server.contains("Mth.cos(yawRadians) * VANILLA_SPRINT_JUMP_IMPULSE"));
         assertTrue(server.contains("payload.sprinting()"));
-        assertTrue(server.contains("sprintRequested || player.isSprinting()"));
+        assertFalse(server.contains("sprintRequested || player.isSprinting()"));
+        assertTrue(server.contains("sprintJumpImpulse(player.getYRot(), player.isSprinting())"));
         assertTrue(client.contains("applyLocalPrediction(player, sprinting, yawDegrees)"));
         assertTrue(client.contains("new DoubleJumpPayload(sprinting, yawDegrees)"));
         assertTrue(server.contains("payload.yawDegrees()"));
-        assertTrue(server.contains("applyAirborneJumpVelocity(player, sprinting, payload.yawDegrees())"));
+        assertTrue(server.contains("applyAirborneJumpVelocity(player)"));
+        assertFalse(server.contains("applyAirborneJumpVelocity(player, sprinting, payload.yawDegrees())"));
         assertTrue(client.contains("Float.isFinite(yawDegrees)"));
         assertFalse(client.contains("current.x + payload.horizontalImpulseX()"));
         assertTrue(client.contains("payload.sequence() <= lastApprovalSequence"));

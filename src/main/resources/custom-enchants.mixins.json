@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"ShieldBlockContextMixin",
+		"LibrarianBookTradeMixin",
 		"ProjectileContextAbstractArrowMixin",
 		"ProjectileContextThrownTridentMixin",
 		"ArrowItemProjectileContextMixin",
@@ -23,6 +24,7 @@
 		"TetherMasterMixin",
 		"SkyRageMixin",
 		"AutoSmeltBlockDropsMixin",
+		"LumberjackPrimaryBreakMixin",
 		"MagnetBlockDropContextMixin",
 		"MagnetFinalItemSpawnMixin"
 	],

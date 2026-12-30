@@ -19,7 +19,12 @@ class DoubleJumpServerHandlerContractTest {
                 "jumpFromGround is grounded-only and cannot implement an airborne second jump");
         assertTrue(source.contains("player.setDeltaMovement("));
         assertTrue(source.contains("player.hasImpulse = true"));
-        assertTrue(source.contains("player.hurtMarked = true"));
+        assertFalse(source.contains("player.hurtMarked = true"),
+                "jump tracking must not force a full owner velocity packet");
+        assertFalse(source.contains("player.hurtMarked = false"),
+                "unrelated pending damage velocity synchronization must not be suppressed");
+        assertFalse(source.contains("context.server().execute("),
+                "typed Fabric play receiver already runs on the server thread");
         assertFalse(source.contains("ClientboundSetEntityMotionPacket"),
                 "a stale full-vector owner packet can overwrite sprint X/Z prediction");
         assertTrue(source.contains("new DoubleJumpApprovedPayload(sequence, after.y"));

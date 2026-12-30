@@ -3,17 +3,44 @@
 
 All notable changes to the **Mentalitys | Custom Enchantments** mod are documented here.
 
-## [Unreleased]
+## [3.3.0-mc1.21.1] (prepared)
 
-### 3.1.1 gameplay fixes (prepared, not published)
+Prepared release for Minecraft 1.21.1 / Fabric / Java 21; mod version 3.3.0.
+Pinned dependencies are unchanged. Publication is pending; see the
+[3.3.0 release notes](RELEASE_NOTES_3.3.0.md).
 
-- Fixed one-tick-late Magnet pickup, server-authoritative Double Jump and Auto Smelt drops.
-- Fixed Shadow Blade server teleport and restricted Sky Rage anvil compatibility to bows/crossbows.
-- Fixed Feedback magic-block validation and made the XP Syphon policy deterministic for regression tests.
+### Gameplay fixes
 
-- Repository and Fabric metadata now follow the Minecraft 1.20.1/Java 17 baseline.
-- Public documentation is synchronized with all 19 enchantments, configuration fields, and current librarian offers.
-- Project links and generated-output hygiene rules were corrected.
+- Librarians use their existing vanilla book-offer factory/slots instead of
+  appended trades. All 44 known custom book combinations retain canonical
+  pricing, uses and XP; vanilla selections, tier restrictions and saved offers
+  are preserved.
+- Double Jump uses real server sprint/yaw and normal jump tracking, preserving
+  local input responsiveness without replaying an owner velocity impulse.
+- Direct melee effects use the actual attacking weapon and do not duplicate
+  thrown projectile dispatch. Trident wrappers preserve vanilla hit results.
+- Second Wind knockback protection uses an actual tick deadline; Tether Master
+  applies only to successful native pulls; Sky Rage checks actual sky exposure
+  at the hit location rather than the top of a roofed column.
+- Drill and Lumberjack respect native interaction checks and accept the world
+  origin. Lumberjack processes native primary wear/drop before secondary
+  felling, stops when the initiating tool is consumed, and preserves canceled
+  or replaced block positions. Unsupported natural canopy decays promptly
+  through ordinary world loot; persistent, supported and uncertain leaves stay.
+- Magnet removes heuristic delayed pickup and collects exact linked drops;
+  successful Lumberjack secondary logs bypass the ordinary radius, leaf loot
+  does not. Partial/full inventories preserve physical remainders and delay.
+- Auto Smelt remains scoped to actual native drops; config values normalize even
+  when saving fails. Existing settings, IDs and balance values stay unchanged.
+
+### Maintenance and validation
+
+- Updated author/contact metadata to MrMentality and GPL-3.0-only.
+- CI requires fresh exact GameTest XML, checks remapped JAR metadata/license and
+  names, runs positive/negative verifier fixtures, and distinguishes EULA-gate
+  initialization smoke from an approved playable test instance.
+- Updated English/Russian reference, configuration, build instructions and
+  regression fixtures. The version is 3.3.0; no dependency upgrade.
 
 ## [3.1.0-mc1.21.1] - 2026-08-04
 

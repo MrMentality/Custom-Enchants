@@ -36,28 +36,32 @@ public class DoubleJumpServerHandler {
     public static void register() {
         PayloadTypeRegistry.playC2S().register(DoubleJumpPayload.TYPE, DoubleJumpPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(DoubleJumpApprovedPayload.TYPE, DoubleJumpApprovedPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(DoubleJumpPayload.TYPE, (payload, context) -> {
-            context.server().execute(() -> handleDoubleJump(context.player(), payload));
-        });
+        // Fabric's typed play receiver already executes on the server thread. A second
+        // nested execute can defer activation behind later queued movement commands.
+        ServerPlayNetworking.registerGlobalReceiver(DoubleJumpPayload.TYPE,
+                (payload, context) -> handleDoubleJump(context.player(), payload));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                ResourceKey<Level> previousDimension = dimensions.put(player.getUUID(), player.level().dimension());
-                if (previousDimension != null && !previousDimension.equals(player.level().dimension())) {
-                    states.remove(player.getUUID());
-                }
-                if (player.onGround()) {
-                    states.computeIfPresent(player.getUUID(), (id, state) -> DoubleJumpServerValidator.resetAfterLanding(state));
-                }
+                observePlayer(player);
             }
         });
     }
 
+    private static void observePlayer(ServerPlayer player) {
+        ResourceKey<Level> previousDimension = dimensions.put(player.getUUID(), player.level().dimension());
+        if (previousDimension != null && !previousDimension.equals(player.level().dimension())) {
+            states.remove(player.getUUID());
+        }
+        if (player.onGround()) {
+            states.computeIfPresent(player.getUUID(), (id, state) -> DoubleJumpServerValidator.resetAfterLanding(state));
+        }
+    }
+
     private static void handleDoubleJump(ServerPlayer player, DoubleJumpPayload payload) {
-        if (payload == null || !Float.isFinite(payload.yawDegrees())) return;
-        boolean sprintRequested = payload.sprinting();
+        if (payload == null || !Float.isFinite(payload.yawDegrees()) || !Float.isFinite(player.getYRot())) return;
         trace("received player={} pos={} velocity={} ground={} water={} swimming={} lava={} flying={} passenger={} sprintRequested={} serverSprint={}",
                 player.getUUID(), player.position(), player.getDeltaMovement(), player.onGround(), player.isInWater(),
-                player.isSwimming(), player.isInLava(), player.isFallFlying(), player.isPassenger(), sprintRequested,
+                player.isSwimming(), player.isInLava(), player.isFallFlying(), player.isPassenger(), payload.sprinting(),
                 player.isSprinting());
         if (!ModConfig.get().doubleJumpEnabled || !eligible(player)) {
             trace("rejected player={} reason=ineligible", player.getUUID());
@@ -80,13 +84,15 @@ public class DoubleJumpServerHandler {
         }
         states.put(playerId, decision.state());
 
-        boolean sprinting = sprintRequested || player.isSprinting();
+        // The normal movement/sprint packets precede END_CLIENT_TICK's jump request.
+        // Match the reference: use the actual server state, never grant sprint/yaw authority
+        // to the legacy payload hints (their codec remains unchanged).
+        boolean sprinting = player.isSprinting();
         Vec3 before = player.getDeltaMovement();
-        Vec3 sprintImpulse = applyAirborneJumpVelocity(player, sprinting, payload.yawDegrees());
+        Vec3 sprintImpulse = applyAirborneJumpVelocity(player);
         Vec3 after = player.getDeltaMovement();
-        // Do not send a full motion vector: its server-side X/Z may lag behind the owner's
-        // predicted sprint movement. The client receives only this accepted Y component and
-        // retains its current horizontal momentum while server reconciliation stays authoritative.
+        // This is an acknowledgement of the owner's locally predicted impulse, not
+        // a second impulse or a replacement for vanilla movement reconciliation.
         long sequence = sequences.merge(playerId, 1L, Long::sum);
         ServerPlayNetworking.send(player, new DoubleJumpApprovedPayload(sequence, after.y,
                 sprintImpulse.x, sprintImpulse.z));
@@ -103,17 +109,16 @@ public class DoubleJumpServerHandler {
     }
 
     /** Applies an authoritative jump impulse without relying on the grounded-only vanilla helper. */
-    static Vec3 applyAirborneJumpVelocity(ServerPlayer player, boolean sprinting) {
-        return applyAirborneJumpVelocity(player, sprinting, player.getYRot());
-    }
-
-    static Vec3 applyAirborneJumpVelocity(ServerPlayer player, boolean sprinting, float activationYawDegrees) {
+    static Vec3 applyAirborneJumpVelocity(ServerPlayer player) {
         Vec3 velocity = player.getDeltaMovement();
-        Vec3 sprintImpulse = sprintJumpImpulse(activationYawDegrees, sprinting);
+        Vec3 sprintImpulse = sprintJumpImpulse(player.getYRot(), player.isSprinting());
         player.setDeltaMovement(velocity.x + sprintImpulse.x, Math.max(velocity.y, DOUBLE_JUMP_Y_VELOCITY),
                 velocity.z + sprintImpulse.z);
+        // Normal jump tracking uses hasImpulse; observers still receive motion updates.
+        // hurtMarked would additionally send an owner-directed full velocity packet,
+        // overwriting the owner's already-predicted movement. Never set or clear it
+        // here: a pending unrelated damage/knockback correction must remain intact.
         player.hasImpulse = true;
-        player.hurtMarked = true;
         player.resetFallDistance();
         return sprintImpulse;
     }

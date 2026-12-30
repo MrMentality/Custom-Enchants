@@ -103,65 +103,96 @@ tasks.withType(Test).configureEach {
 	systemProperty "projectDir", project.projectDir.absolutePath
 }
 
-tasks.register("gameTest") {
-	group = "verification"
-	description = "Runs the Fabric GameTest server and validates its XML report."
-	dependsOn "runGametest"
-	doLast {
-		def report = file("${project.buildDir}/reports/gametest/results.xml")
-		if (!report.isFile()) {
-			throw new GradleException("GameTest did not produce ${report}")
-		}
-		def text = report.getText("UTF-8")
-		if (!text.contains("<failure") && !text.contains("<error") && text.contains("<testcase")) {
-			logger.lifecycle("GameTest XML report: all tests passed")
-		} else {
-			throw new GradleException("GameTest report contains failures: ${report}")
-		}
+// The byte-for-byte evidence gates use Python 3 (standard library only).
+def pythonExecutable = providers.environmentVariable("PYTHON").orElse("python3")
+def verificationScript = file("gradle/verification/verify.py")
+def gameTestReport = file("${project.buildDir}/reports/gametest/results.xml")
+def dedicatedSmokeDir = file("${project.buildDir}/dedicated-server-smoke")
+
+// Remove only the previous evidence file before its producer starts. A failed
+// launch must not be mistaken for an earlier successful GameTest or smoke.
+def removeStaleEvidence = { File evidence ->
+	if (evidence.exists() && (!evidence.isFile() || !evidence.delete())) {
+		throw new GradleException("Cannot remove stale evidence: ${evidence}")
 	}
 }
 
-tasks.register("verifyReleaseJar") {
+tasks.matching { it.name == "runGametest" }.configureEach {
+	outputs.upToDateWhen { false }
+	doFirst {
+		removeStaleEvidence(gameTestReport)
+	}
+}
+
+tasks.register("gameTest", Exec) {
 	group = "verification"
-	description = "Verifies the remapped release JAR packaging contract."
+	description = "Runs Fabric GameTest and verifies the exact expected testcase inventory."
+	dependsOn "runGametest"
+	doFirst {
+		def producer = tasks.named("runGametest").get().state
+		if (!producer.executed || !producer.didWork || producer.skipped) {
+			throw new GradleException("GameTest must be produced in this invocation (runGametest was not run)")
+		}
+	}
+	commandLine pythonExecutable.get(), "-B", verificationScript, "gametest",
+			gameTestReport, file("gradle/verification/gametest-expected.txt")
+}
+
+tasks.register("verifyEvidenceCheckers", Exec) {
+	group = "verification"
+	description = "Runs positive/negative fixture tests for CI evidence verifiers (no Minecraft launch)."
+	commandLine pythonExecutable.get(), "-B", "-m", "unittest", "discover",
+			"-s", file("gradle/verification"), "-p", "test_*.py", "-v"
+}
+
+tasks.named("check") {
+	dependsOn "verifyEvidenceCheckers"
+}
+
+tasks.register("verifyReleaseJar", Exec) {
+	group = "verification"
+	description = "Verifies the remapped release JAR metadata and packaging contract."
 	dependsOn remapJar
-	doLast {
+	doFirst {
 		def release = tasks.named("remapJar").get().archiveFile.get().asFile
-		def archive = new java.util.zip.ZipFile(release)
-		def entries = archive.entries().findAll { !it.isDirectory() }.collect { it.name } as Set
-		archive.close()
-		def required = [
-			"fabric.mod.json",
-			"LICENSE_custom-enchants",
-			"assets/custom-enchants/icon.png",
-			"assets/custom-enchants/lang/en_us.json",
-			"assets/custom-enchants/lang/ru_ru.json",
-			"custom-enchants.mixins.json",
-			"custom-enchants.client.mixins.json"
-		]
-		def missing = required.findAll { !entries.contains(it) }
-		if (!missing.isEmpty()) throw new GradleException("Release JAR missing: ${missing}")
-		def forbidden = entries.findAll { it.endsWith(".java") || it.startsWith("docs/") || it.startsWith(".git/") || it.startsWith("build/") || it.startsWith("run/") || it.startsWith("logs/") || it.startsWith("test/") || it.contains("/test/") }
-		if (!forbidden.isEmpty()) throw new GradleException("Release JAR contains forbidden entries: ${forbidden}")
-		def absolute = entries.findAll { it.startsWith("/") || it.contains(":\\") || it.contains("/home/") }
-		if (!absolute.isEmpty()) throw new GradleException("Release JAR contains absolute paths: ${absolute}")
-		if (entries.count { it.endsWith(".class") } == 0) throw new GradleException("Release JAR contains no production classes")
-		logger.lifecycle("Release JAR contract passed: ${release.name}")
+		commandLine pythonExecutable.get(), "-B", verificationScript, "release", release,
+				file("gradle.properties"), file("LICENSE")
+	}
+}
+
+tasks.matching { it.name == "runDedicatedServerSmoke" }.configureEach {
+	outputs.upToDateWhen { false }
+	doFirst {
+		// This CI smoke stops at the EULA gate; never accept it automatically
+		// or accidentally start a full server using a previously accepted EULA.
+		def eulaFile = new File(dedicatedSmokeDir, "eula.txt")
+		if (eulaFile.isFile()) {
+			def eula = new Properties()
+			eulaFile.withInputStream { eula.load(it) }
+			if ("true".equalsIgnoreCase(eula.getProperty("eula", "false").trim())) {
+				throw new GradleException("Dedicated initialization smoke requires an unaccepted EULA. Use a separate approved runtime test directory.")
+			}
+		}
+		removeStaleEvidence(new File(dedicatedSmokeDir, "logs/latest.log"))
 	}
 }
 
 tasks.register("dedicatedServerSmoke") {
 	group = "verification"
-	description = "Runs an isolated dedicated server smoke and validates the EULA gate marker."
+	description = "Runs an isolated dedicated initialization smoke, stopping at the EULA gate (not a playable server test)."
 	dependsOn "runDedicatedServerSmoke"
 	doLast {
-		def log = file("${project.buildDir}/dedicated-server-smoke/logs/latest.log")
-		if (!log.isFile()) throw new GradleException("Dedicated smoke log missing: ${log}")
+		def producer = tasks.named("runDedicatedServerSmoke").get().state
+		if (!producer.executed || !producer.didWork || producer.skipped) {
+			throw new GradleException("Dedicated initialization smoke must be produced in this invocation")
+		}
+		def log = new File(dedicatedSmokeDir, "logs/latest.log")
+		if (!log.isFile()) throw new GradleException("Dedicated initialization smoke log missing: ${log}")
 		def text = log.getText("UTF-8")
-		if (!text.contains("Mentalitys | Custom Enchantments initialized!")) throw new GradleException("Dedicated smoke did not initialize the mod")
-		if (!text.contains("You need to agree to the EULA")) throw new GradleException("Dedicated smoke did not reach the expected EULA gate")
-		if (text.contains("client.mixins.json") && text.contains("Env=SERVER")) throw new GradleException("Dedicated smoke attempted to load client mixins")
-		logger.lifecycle("Dedicated server smoke passed: initialization and EULA gate")
+		if (!text.contains("Mentalitys | Custom Enchantments initialized!")) throw new GradleException("Dedicated initialization smoke did not initialize the mod")
+		if (!text.contains("You need to agree to the EULA")) throw new GradleException("Dedicated initialization smoke did not reach the expected EULA gate")
+		if (text.contains("client.mixins.json") && text.contains("Env=SERVER")) throw new GradleException("Dedicated initialization smoke attempted to load client mixins")
+		logger.lifecycle("Dedicated initialization smoke passed: initialization and unaccepted EULA gate only; playable server not tested")
 	}
 }
 
@@ -174,8 +205,8 @@ java {
 }
 
 // Branch-local archive naming: the 1.21.1 build must not collide with the published
-// 1.20.1 asset. The mod version stays 3.1.0 (fabric.mod.json); only the file name carries
-// the Minecraft suffix, e.g. custom-enchants-3.1.0-mc1.21.1.jar.
+// 1.20.1 asset. fabric.mod.json uses project.mod_version; only the archive file name
+// includes the Minecraft suffix, e.g. custom-enchants-3.3.0-mc1.21.1.jar.
 def mcArchiveVersion = "${project.mod_version}-${project.archive_minecraft_suffix}"
 tasks.matching { it.name in ["jar", "sourcesJar", "remapJar", "remapSourcesJar"] }.configureEach {
 	archiveVersion = mcArchiveVersion

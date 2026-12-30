@@ -9,7 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Client-to-server Double Jump activation request.
- * The sprint flag is only a movement hint; the server still validates every activation.
+ * The legacy sprint/yaw fields are retained for wire compatibility. The server validates
+ * the request and samples authoritative sprint and yaw from the player, never from these hints.
  */
 public record DoubleJumpPayload(boolean sprinting, float yawDegrees) implements CustomPacketPayload {
 

@@ -21,9 +21,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Melee on-hit hook for the custom enchantments that used to override the (now removed, since
  * {@code Enchantment} is final/data-driven) {@code Enchantment.doPostAttack}: Glow Strike,
  * Poison Blade and XP Syphon. {@code EnchantmentHelper.doPostAttackEffectsWithItemSource} is the
- * 1.21.1 replacement dispatch point — it is called only from the melee {@code Player.attack}
- * path (never from projectile-hit paths, which stay on {@link ThrownTridentMixin}), so this
- * mirrors the exact 1.20.1 melee-only coverage with no double application.
+ * dispatch point is also used by projectile paths. Restrict it to the direct
+ * player attacker so projectile effects remain owned by their shot-time snapshot
+ * and dedicated {@link ThrownTridentMixin}, without double application.
  */
 @Mixin(EnchantmentHelper.class)
 public abstract class MeleeEnchantmentEffectsMixin {
@@ -31,7 +31,8 @@ public abstract class MeleeEnchantmentEffectsMixin {
     @Inject(method = "doPostAttackEffectsWithItemSource", at = @At("HEAD"))
     private static void customEnchants$onMeleeHit(ServerLevel level, Entity target, DamageSource source,
                                                    ItemStack weapon, CallbackInfo ci) {
-        if (!(source.getEntity() instanceof Player player) || !(target instanceof LivingEntity livingTarget)) {
+        if (!(source.getEntity() instanceof Player player) || source.getDirectEntity() != player
+                || !(target instanceof LivingEntity livingTarget)) {
             return;
         }
 

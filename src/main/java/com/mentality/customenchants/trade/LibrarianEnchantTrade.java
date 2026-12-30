@@ -4,13 +4,14 @@ import com.mentality.customenchants.enchantment.EnchantmentAccess;
 import com.mentality.customenchants.enchantment.ModEnchantments;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 
@@ -20,9 +21,9 @@ import java.util.Optional;
 /**
  * Canonical, single-source librarian enchanted-book offers.
  *
- * <p>The legacy villager-level field is kept as economy metadata, but 3.2.4 no longer gates
- * custom enchanted books behind that tier. A single random custom-book factory is registered at
- * every librarian tier, so any defined custom enchantment level can roll from a novice onward.
+ * <p>The legacy villager-level field is economy metadata only, not a gate. Vanilla
+ * selects a book and its level from the applicable tradeable tag and controls all trade slots.
+ * This table only supplies the economy for a chosen, known custom enchantment.
  */
 public record LibrarianEnchantTrade(ResourceKey<Enchantment> enchantment, int bookLevel, int villagerLevel,
                                     int emeralds, int maxUses, int villagerXp, float priceMultiplier) {
@@ -34,15 +35,47 @@ public record LibrarianEnchantTrade(ResourceKey<Enchantment> enchantment, int bo
             return null;
         }
         ItemStack book = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(holder.get(), bookLevel));
+        return createOffer(book);
+    }
+
+    private MerchantOffer createOffer(ItemStack book) {
         return new MerchantOffer(new ItemCost(Items.EMERALD, emeralds),
                 Optional.of(new ItemCost(Items.BOOK, 1)), book,
                 maxUses, villagerXp, priceMultiplier);
     }
 
-    /** Picks one custom enchanted-book definition for the current librarian trade roll. */
-    public static LibrarianEnchantTrade random(RandomSource random) {
-        List<LibrarianEnchantTrade> offers = all();
-        return offers.get(random.nextInt(offers.size()));
+    /**
+     * Reprice only a freshly generated enchanted book selected by the standard librarian
+     * factory. Keep the exact book, including its registry holder and components.
+     * Unknown enchantments/levels, non-book and non-single-enchantment results remain the
+     * original offer. Never draw random numbers, reroll, remove a slot or mutate saved offers.
+     */
+    public static MerchantOffer repriceSelectedBook(MerchantOffer original) {
+        if (original == null) return null;
+        // Only the fresh result shape of the vanilla book factory. In particular do not
+        // discard component predicates or state installed by another mod's factory injection.
+        ItemCost costB = original.getItemCostB().orElse(null);
+        ItemStack emeralds = original.getBaseCostA();
+        if (!emeralds.is(Items.EMERALD) || emeralds.getCount() < 1 || emeralds.getCount() > 64
+                || !ItemStack.matches(emeralds, new ItemStack(Items.EMERALD, emeralds.getCount()))
+                || !original.getItemCostA().components().alwaysMatches()
+                || costB == null || !costB.components().alwaysMatches()
+                || !ItemStack.matches(original.getCostB(), new ItemStack(Items.BOOK))
+                || original.getUses() != 0 || original.getDemand() != 0
+                || original.getSpecialPriceDiff() != 0 || original.getMaxUses() != 12
+                || original.getPriceMultiplier() != 0.2f || !original.shouldRewardExp()) return original;
+        ItemStack book = original.getResult();
+        if (!book.is(Items.ENCHANTED_BOOK) || book.getCount() != 1) return original;
+        ItemEnchantments stored = book.get(DataComponents.STORED_ENCHANTMENTS);
+        if (stored == null || stored.size() != 1) return original;
+        Holder<Enchantment> holder = stored.keySet().iterator().next();
+        int level = stored.getLevel(holder);
+        for (LibrarianEnchantTrade definition : all()) {
+            if (holder.is(definition.enchantment()) && level == definition.bookLevel()) {
+                return definition.createOffer(book);
+            }
+        }
+        return original;
     }
 
     private static LibrarianEnchantTrade t(ResourceKey<Enchantment> e, int bookLevel, int villagerLevel,

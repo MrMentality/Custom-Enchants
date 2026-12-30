@@ -28,7 +28,7 @@ public abstract class MagnetBlockDropContextMixin {
             original.call(level, player, pos, state, blockEntity, tool);
             return;
         }
-        try (MagnetBreakDropContext.Scope ignored = MagnetBreakDropContext.open(serverLevel, serverPlayer, pos, tool)) {
+        try (MagnetBreakDropContext.Scope ignored = MagnetBreakDropContext.open(serverLevel, serverPlayer, pos, tool, state)) {
             original.call(level, player, pos, state, blockEntity, tool);
         }
     }

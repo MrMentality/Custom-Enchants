@@ -70,6 +70,7 @@ jobs:
         run: |
           java -version
           javac -version
+          python3 --version
           ./gradlew --version
 
       - name: Unit and contract tests
@@ -87,7 +88,7 @@ jobs:
       - name: Run official Fabric GameTest
         run: ./gradlew --no-daemon --console=plain gameTest --stacktrace
 
-      - name: Run isolated dedicated server smoke
+      - name: Run dedicated initialization smoke (EULA gate only)
         run: ./gradlew --no-daemon --console=plain dedicatedServerSmoke --stacktrace
 
       - name: List release artifacts and hashes
@@ -119,6 +120,18 @@ jobs:
           path: ${{ steps.release_meta.outputs.jar }}
           if-no-files-found: error
 
+      - name: Upload successful validation evidence
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: validation-evidence
+          path: |
+            build/test-results/test/TEST-*.xml
+            build/reports/gametest/results.xml
+            build/dedicated-server-smoke/logs/latest.log
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload validation diagnostics
         if: failure()
         uses: actions/upload-artifact@v7
@@ -128,7 +141,8 @@ jobs:
             build/reports/tests/**
             build/test-results/**
             build/reports/gametest/**
-            build/gametest/**
-            build/dedicated-server-smoke/**
-            build/logs/**
+            build/gametest/logs/latest.log
+            build/gametest/crash-reports/*.txt
+            build/dedicated-server-smoke/logs/latest.log
+            build/dedicated-server-smoke/crash-reports/*.txt
           if-no-files-found: ignore

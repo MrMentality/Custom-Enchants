@@ -23,8 +23,23 @@ class LibrarianTradeContractTest {
         String initializer = Files.readString(Path.of(
                 "src/main/java/com/mentality/customenchants/CustomEnchantsMod.java"));
 
-        assertTrue(initializer.contains("for (int villagerLevel = 1; villagerLevel <= 5; villagerLevel++)"));
-        assertTrue(initializer.contains("LibrarianEnchantTrade.random(random)"));
-        assertFalse(initializer.contains("offer.villagerLevel()"));
+        String hook = Files.readString(Path.of(
+                "src/main/java/com/mentality/customenchants/mixin/LibrarianBookTradeMixin.java"));
+        String trade = Files.readString(Path.of(
+                "src/main/java/com/mentality/customenchants/trade/LibrarianEnchantTrade.java"));
+
+        assertFalse(initializer.contains("TradeOfferHelper"));
+        assertFalse(initializer.contains("registerVillagerTrades"));
+        assertTrue(hook.contains("VillagerTrades$EnchantBookForEmeralds"));
+        assertTrue(hook.contains("at = @At(\"RETURN\")"));
+        assertTrue(hook.contains("VillagerProfession.LIBRARIAN"));
+        assertTrue(hook.contains("if (repriced != original) cir.setReturnValue(repriced)"));
+        assertTrue(trade.contains("level == definition.bookLevel()"));
+        assertFalse(trade.contains("offer.villagerLevel()"));
+        assertFalse(trade.contains("definition.villagerLevel()"));
+        assertFalse(hook.contains("random.next"));
+        assertFalse(trade.contains("random.next"));
+        // Availability toggles govern gameplay as before, not registry/trade availability.
+        assertFalse(trade.contains("ModConfig"));
     }
 }
