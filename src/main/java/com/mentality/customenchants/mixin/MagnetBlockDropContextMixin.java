@@ -7,6 +7,7 @@ import com.mentality.customenchants.magnet.MagnetBreakDropContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -28,7 +29,7 @@ public abstract class MagnetBlockDropContextMixin {
             original.call(level, player, pos, state, blockEntity, tool);
             return;
         }
-        try (MagnetBreakDropContext.Scope ignored = MagnetBreakDropContext.open(serverLevel, serverPlayer, pos, tool)) {
+        try (MagnetBreakDropContext.Scope ignored = MagnetBreakDropContext.open(serverLevel, serverPlayer, pos, tool, state.is(BlockTags.LOGS) ? state.getBlock() : null)) {
             original.call(level, player, pos, state, blockEntity, tool);
         }
     }

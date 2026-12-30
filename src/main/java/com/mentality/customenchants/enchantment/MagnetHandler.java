@@ -2,6 +2,7 @@ package com.mentality.customenchants.enchantment;
 
 import com.mentality.customenchants.config.ModConfig;
 import com.mentality.customenchants.magnet.MagnetPickupPolicy;
+import com.mentality.customenchants.mixin.ItemEntityPickupDelayAccessor;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -32,10 +33,19 @@ public class MagnetHandler {
         if (context == null || !ModConfig.get().magnetEnabled
                 || EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.MAGNET, context.tool()) <= 0) return;
         ServerPlayer player = context.player();
+        // A genuine vanilla log drop lies inside the authorized source block. Never grant
+        // the exceptional radius to a third-party emission elsewhere in the drop callback.
+        boolean lumberjackSecondary = context.lumberjackChild() && new AABB(context.pos()).contains(item.position());
         if (item.isRemoved() || item.getItem().isEmpty() || item.level() != level
-                || !MagnetPickupPolicy.eligibleCurrentDrop(item, player, ModConfig.get().magnetRadius)) return;
+                || !MagnetPickupPolicy.eligibleCurrentDrop(item, player, ModConfig.get().magnetRadius, lumberjackSecondary)) return;
+        int originalDelay = ((ItemEntityPickupDelayAccessor) item).customEnchants$getPickupDelay();
         item.setPickUpDelay(0);
-        item.playerTouch(player);
+        try {
+            item.playerTouch(player);
+        } finally {
+            // An uncollected remainder remains a normal item with its vanilla delay.
+            if (!item.isRemoved() && !item.getItem().isEmpty()) item.setPickUpDelay(originalDelay);
+        }
     }
 
     public static void collectNearby(ServerLevel level, ServerPlayer player, BlockPos pos) {

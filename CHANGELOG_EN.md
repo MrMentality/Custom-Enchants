@@ -3,17 +3,24 @@
 
 All notable changes to the **Mentalitys | Custom Enchantments** mod are documented here.
 
-## [Unreleased]
+## [3.3.0]
 
-### 3.1.1 gameplay fixes (prepared, not published)
+### Gameplay fixes and continuity
 
-- Fixed one-tick-late Magnet pickup, server-authoritative Double Jump and Auto Smelt drops.
-- Fixed Shadow Blade server teleport and restricted Sky Rage anvil compatibility to bows/crossbows.
-- Fixed Feedback magic-block validation and made the XP Syphon policy deterministic for regression tests.
+- Librarian custom books now use the standard vanilla enchanted-book factory. No extra offer slots or custom rerolls; the 44 canonical custom prices, uses and villager XP are preserved. Previously stored offers are not rewritten.
+- Retained Minecraft 1.20.1 as the Double Jump movement reference. Added real server regression scenarios for accepted impulse, sprint movement, replay, landing and ineligible states.
+- Corrected Glow Strike, Poison Blade and XP Syphon dispatch so confirmed direct melee hits use the actual main-hand weapon once; thrown-trident effects still use their projectile snapshot. Preserve the native hit result for nonliving trident targets.
+- Corrected Second Wind's true server-tick expiry, Tether Master's successful retrieval path and Sky Rage's real impact sky access. Existing probabilities, durations, multipliers and cooldown defaults are unchanged.
+- Restrict generated custom enchantments to supported non-book items. Preserve books, explicit anvil extensions, enchantment levels and other mods' candidates.
+- Additional Drill/Lumberjack breaks now allow world origin and respect vanilla interaction protection. Scope Auto Smelt to actual player loot; retain pickup delay for uncollected Magnet remainder.
+- Lumberjack runs after the primary block's normal tool wear and stops on a broken or replaced axe. Exact successful secondary log drops can be collected by Magnet beyond its ordinary radius; the first block and Drill retain ordinary radius.
+- Quickly decay safely verified unsupported natural leaves after actual felling using vanilla physical loot. Keep persistent leaves, leaves with remaining log support, and uncertain/unloaded regions unchanged.
+- Match client numerical controls to backend bounds; normalize live values even if saving fails. No new configuration defaults or registry IDs.
 
-- Repository and Fabric metadata now follow the Minecraft 1.20.1/Java 17 baseline.
-- Public documentation is synchronized with all 19 enchantments, configuration fields, and current librarian offers.
-- Project links and generated-output hygiene rules were corrected.
+### Verification and documentation
+
+- Strict GameTest inventory and evidence validation, release JAR metadata/packaging verification, dedicated initialization smoke contract; additional deterministic unit and real-world regression scenarios.
+- Synchronize EN/RU references with actual mechanics and current source. No new enchantments, dependency upgrades or balance change.
 
 ## [3.1.0] - 2026-08-03
 

@@ -3,7 +3,6 @@ package com.mentality.customenchants.enchantment;
 import com.mentality.customenchants.config.ModConfig;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -48,11 +47,4 @@ public class GlowStrikeEnchantment extends Enchantment {
         livingTarget.addEffect(new MobEffectInstance(MobEffects.GLOWING, duration, 0));
     }
 
-    @Override
-    public void doPostAttack(LivingEntity attacker, Entity target, int level) {
-        if (attacker instanceof Player player && target instanceof LivingEntity livingTarget) {
-            applyGlowStrike(player, livingTarget, level);
-        }
-        super.doPostAttack(attacker, target, level);
-    }
 }

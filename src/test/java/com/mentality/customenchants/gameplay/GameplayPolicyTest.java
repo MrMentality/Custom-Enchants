@@ -7,6 +7,9 @@ import com.mentality.customenchants.kinetic.KineticDischargeWearTracker;
 import com.mentality.customenchants.magnet.MagnetPickupPolicy;
 import com.mentality.customenchants.shield.FeedbackMagicBlockPolicy;
 import com.mentality.customenchants.enchantment.XpSyphonPolicy;
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -14,6 +17,12 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class GameplayPolicyTest {
+    @BeforeAll
+    static void bootstrapMinecraftRegistries() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
     @Test
     void feedbackMagicGuardIsIndependentOfVanillaShieldBypassAndFacingRules() {
         assertTrue(FeedbackMagicBlockPolicy.allowedSource(true, false, false));

@@ -11,7 +11,6 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -22,24 +21,18 @@ public abstract class TetherMasterMixin {
     @Shadow
     public Entity hookedIn;
 
-    // Capture hookedIn before vanilla clears it inside retrieve()
-    @Unique
-    private Entity customEnchants$capturedHookedIn;
-
-    @Inject(method = "retrieve", at = @At("HEAD"))
-    private void onRetrieveHead(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
-        customEnchants$capturedHookedIn = this.hookedIn;
-    }
-
-    @Inject(method = "retrieve", at = @At("RETURN"))
-    private void onRetrieve(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
-        Entity caught = customEnchants$capturedHookedIn;
-        customEnchants$capturedHookedIn = null;
-
-        if (caught == null) return;
+    // Only the real vanilla successful entity-retrieval path executes this invocation.
+    // RETURN also runs after rejected (too distant/client/invalid) retrievals.
+    @Inject(method = "retrieve", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/projectile/FishingHook;pullEntity(Lnet/minecraft/world/entity/Entity;)V",
+            shift = At.Shift.AFTER))
+    private void onSuccessfulPull(ItemStack stack, CallbackInfoReturnable<Integer> cir) {
+        Entity caught = this.hookedIn;
+        if (caught == null || caught.isRemoved()) return;
         if (!ModConfig.get().tetherMasterEnabled) return;
 
         FishingHook self = (FishingHook) (Object) this;
+        if (!(self.level() instanceof net.minecraft.server.level.ServerLevel)) return;
 
         int level = EnchantmentHelper.getItemEnchantmentLevel(ModEnchantments.TETHER_MASTER, stack);
         if (level <= 0) return;
@@ -50,8 +43,8 @@ public abstract class TetherMasterMixin {
         float multiplier = TetherMasterEnchantment.getPullMultiplier(level);
         double bonus = multiplier - 1.0;
 
-        // At RETURN, vanilla has already set deltaMovement = (delta * 0.1)
-        // We add bonus impulse on top so total = delta * 0.1 * multiplier
+        // Preserve the established bonus, including its small upward lift.
+        // Vanilla has already applied its hook-to-owner impulse.
         double dx = owner.getX() - caught.getX();
         double dy = owner.getY() - caught.getY();
         double dz = owner.getZ() - caught.getZ();

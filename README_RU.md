@@ -2,22 +2,26 @@
 
 > [English version](README.md)
 
-[![CI](https://github.com/sqwiziiy/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=3.2%2F1.20.1)](https://github.com/sqwiziiy/Custom-Enchants/actions/workflows/ci.yml)
+[![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=3.2%2F1.20.1)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml)
 
-Версия `3.2.4` · Minecraft `1.20.1` · Fabric · Java `17` · [Релизы](https://github.com/sqwiziiy/Custom-Enchants/releases) · [Документация](https://sqwiziiy.github.io/Custom-Enchants/) · [Ошибки](https://github.com/sqwiziiy/Custom-Enchants/issues)
+Версия исходников `3.3.0` · Minecraft `1.20.1` · Fabric · Java `17` · [Релизы](https://github.com/MrMentality/Custom-Enchants/releases) · [Документация](ENCHANTMENTS_RU.md) · [Ошибки](https://github.com/MrMentality/Custom-Enchants/issues)
 
 Мод для Minecraft 1.20.1 на Fabric с 19 настраиваемыми зачарованиями.
-Игровая логика принадлежит серверу; Cloth Config и Mod Menu дают интерфейс
-настройки на клиенте, если эти моды установлены.
+Игровую логику контролирует сервер; Cloth Config обязателен, а необязательный
+Mod Menu открывает экран настройки клиента. Двойной прыжок использует обмен
+данными клиента и сервера, поэтому для игры на выделенном сервере установите
+одну и ту же совместимую сборку мода с обеих сторон. Актуальный
+[справочник зачарований](ENCHANTMENTS_RU.md) и [примечания к релизу](RELEASE_NOTES_3.3.0_RU.md)
+описывают изменения версии 3.3.0.
 
 ## Содержание
 
 - [Справочник зачарований](ENCHANTMENTS_RU.md)
 - [Справочник конфигурации](CONFIGURATION_RU.md)
-- [Примечания к релизу 3.2.4](RELEASE_NOTES_3.2.4_RU.md)
+- [Примечания к релизу 3.3.0](RELEASE_NOTES_3.3.0_RU.md)
 - [История изменений](CHANGELOG.md)
-- [Репозиторий исходников](https://github.com/sqwiziiy/Custom-Enchants)
-- [Ошибки и предложения](https://github.com/sqwiziiy/Custom-Enchants/issues)
+- [Репозиторий исходников](https://github.com/MrMentality/Custom-Enchants)
+- [Ошибки и предложения](https://github.com/MrMentality/Custom-Enchants/issues)
 
 ## Совместимость
 
@@ -30,12 +34,45 @@
 
 Полный список из 19 зачарований, предметы, уровни, конфликты, сделки
 библиотекарей, поля конфигурации и ограничения приведены в справочниках.
-Лицензия проекта — CC0-1.0.
+Лицензия: [GPL-3.0-only](LICENSE).
 
 ## Установка
 
-Скачайте `custom-enchants-3.2.4.jar` из [релиза 3.2.4](https://github.com/sqwiziiy/Custom-Enchants/releases/tag/v3.2.4) и поместите его в каталог `mods/` Fabric. Нужны Fabric Loader `>=0.18.4`, Fabric API `>=0.92.7+1.20.1`, Cloth Config `>=11.1.118` и Java `>=17`; Mod Menu `>=7.2.2` необязателен.
+Используйте `custom-enchants-3.3.0.jar` для **Minecraft 1.20.1** со
+[страницы релизов](https://github.com/MrMentality/Custom-Enchants/releases),
+когда он будет доступен, либо соберите из исходников по инструкции ниже.
+Поместите JAR в каталог `mods/` Fabric, заменив прежний файл Custom Enchants.
+Не используйте здесь сборки для Minecraft 1.21.x. Предыдущий опубликованный
+[релиз 3.2.4](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.4)
+остаётся доступен отдельно.
 
-## Известное ограничение
+## Что есть в текущих исходниках
 
-В Minecraft 1.20.1 Магнит + Лесоруб обычно собирает связанные дропы, но на сложных настоящих деревьях часть вторичных брёвен может остаться рядом на земле. Контракт релиза сохраняет все дропы: потеря или дублирование предметов недопустимы.
+- **Библиотекари:** ваниль выбирает зачарование и уровень в прежнем слоте
+  сделки; цены, число покупок и опыт жителя для книг мода задокументированы.
+  Уже сохранённые сделки не меняются.
+- **Двойной прыжок:** серверная реализация Minecraft 1.20.1 остаётся эталоном
+  движения, включая импульс при спринте и один прыжок за время в воздухе.
+- **Лесоруб + Магнит:** точный дроп успешно срубленных дополнительных брёвен
+  собирается даже за пределами обычного радиуса Магнита. Первый блок сохраняет
+  обычный радиус. При поломке топора рубка останавливается; непоместившиеся
+  предметы остаются в мире. Лишившиеся поддержки естественные листья быстро
+  распадаются с обычным физическим дропом; постоянные, поддерживаемые и
+  непроверенные листья остаются.
+- **Корректность:** отдельные регрессионные проверки охватывают подтверждённые
+  удары, снимки зачарований снарядов, длительность Второго дыхания, успешное
+  подсекание удочкой, доступ к небу, защиту блоков, реальную добычу Автоплавки
+  и ограничения получения зачарований.
+
+## Сборка и проверки
+
+Используйте Gradle wrapper проекта, Java 17 и Python 3.8+:
+
+```bash
+./gradlew --no-daemon clean test check build verifyReleaseJar gameTest dedicatedServerSmoke
+```
+
+Штатный результат сборки — `build/libs/custom-enchants-3.3.0.jar`.
+[Описание проверок](gradle/verification/README.md) объясняет, что именно они
+подтверждают и какие ограничения остаются. Проверка инициализации выделенного
+сервера завершается на непринятой EULA и не заменяет игровой или сетевой тест.

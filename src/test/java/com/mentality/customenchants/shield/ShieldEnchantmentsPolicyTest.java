@@ -1,12 +1,21 @@
 package com.mentality.customenchants.shield;
 
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class ShieldEnchantmentsPolicyTest {
+    @BeforeAll
+    static void bootstrapMinecraftRegistries() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
+
     @Test
     void emptyOrNonShieldStacksCannotActivateEffects() {
         assertFalse(ShieldEnchantmentsPolicy.validShield(ItemStack.EMPTY));

@@ -27,11 +27,17 @@ public final class MagnetPickupPolicy {
 
     /** Linked current-break drops may still have vanilla's initial pickup delay. */
     public static boolean eligibleCurrentDrop(ItemEntity item, Player player, double radius) {
+        return eligibleCurrentDrop(item, player, radius, false);
+    }
+
+    /** The one-use, source-position-verified Lumberjack secondary path may bypass only radius. */
+    public static boolean eligibleCurrentDrop(ItemEntity item, Player player, double radius,
+                                              boolean lumberjackSecondary) {
         if (item == null || player == null || item.level() != player.level()
                 || !item.isAlive() || item.getItem().isEmpty()
                 || !Double.isFinite(radius) || radius < 0.0D
                 || !Double.isFinite(item.distanceToSqr(player))
-                || item.distanceToSqr(player) > radius * radius) return false;
+                || (!lumberjackSecondary && item.distanceToSqr(player) > radius * radius)) return false;
         UUID thrower = item instanceof ItemEntityOwnershipAccessor accessor
                 ? accessor.customEnchants$getThrowerUuid() : null;
         return thrower == null || thrower.equals(player.getUUID());

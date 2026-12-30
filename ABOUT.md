@@ -6,6 +6,6 @@ JSON configuration file. See [README.md](README.md), the [enchantment
 reference](ENCHANTMENTS.md), and the [configuration reference](CONFIGURATION.md)
 for current behavior.
 
-Project: https://github.com/sqwiziiy/Custom-Enchants
-Issues: https://github.com/sqwiziiy/Custom-Enchants/issues
-License: CC0-1.0
+Project: https://github.com/MrMentality/Custom-Enchants
+Issues: https://github.com/MrMentality/Custom-Enchants/issues
+License: [GPL-3.0-only](LICENSE).

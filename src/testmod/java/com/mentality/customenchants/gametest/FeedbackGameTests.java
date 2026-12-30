@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -14,15 +13,16 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
 
 public final class FeedbackGameTests implements FabricGameTest {
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void feedbackBlocksOnlyNewHarmfulEffectsWhileRaised(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        Player player = helper.makeMockSurvivalPlayer();
+        helper.assertFalse(player.isCreative() || player.isSpectator() || player.getAbilities().invulnerable,
+                "fixture must be a non-invulnerable survival player");
         boolean poisonApplied = player.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
         helper.assertTrue(poisonApplied && player.hasEffect(MobEffects.POISON),
                 "fixture must begin with a pre-existing harmful effect");
@@ -33,6 +33,8 @@ public final class FeedbackGameTests implements FabricGameTest {
         player.startUsingItem(InteractionHand.OFF_HAND);
 
         helper.onEachTick(() -> {
+            // The unregistered survival mock advances the actual Player.tick()
+            // path; ServerPlayer.tick() alone never advances the item-use delay.
             player.tick();
             if (!player.isBlocking()) return;
 
@@ -80,8 +82,9 @@ public final class FeedbackGameTests implements FabricGameTest {
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void feedbackCancelsActualInstantDamageWithoutTouchingExistingPoison(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+        Player player = helper.makeMockSurvivalPlayer();
+        helper.assertFalse(player.isCreative() || player.isSpectator() || player.getAbilities().invulnerable,
+                "fixture must be a non-invulnerable survival player");
         player.setHealth(player.getMaxHealth());
         boolean poisonApplied = player.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
         helper.assertTrue(poisonApplied && player.hasEffect(MobEffects.POISON),
@@ -93,8 +96,20 @@ public final class FeedbackGameTests implements FabricGameTest {
         player.startUsingItem(InteractionHand.OFF_HAND);
 
         LivingEntity potionSource = helper.spawn(EntityType.PIG, new BlockPos(1, 1, 1));
+        // Matched unshielded survival controls: prove the precise damage paths
+        // are effective, even at the same Poison/Player.tick timing as the
+        // protected fixture. This avoids passing due to spawn invulnerability.
+        Player instantControl = helper.makeMockSurvivalPlayer();
+        Player directControl = helper.makeMockSurvivalPlayer();
+        helper.assertTrue(instantControl.addEffect(new MobEffectInstance(MobEffects.POISON, 200))
+                        && directControl.addEffect(new MobEffectInstance(MobEffects.POISON, 200)),
+                "unshielded controls must have the same pre-existing Poison");
 
         helper.onEachTick(() -> {
+            instantControl.tick();
+            directControl.tick();
+            // The unregistered survival mock advances the actual Player.tick()
+            // path; ServerPlayer.tick() alone never advances the item-use delay.
             player.tick();
             if (!player.isBlocking()) return;
 
@@ -104,6 +119,10 @@ public final class FeedbackGameTests implements FabricGameTest {
             int poisonDuration = poisonBeforeBlock.getDuration();
             int poisonAmplifier = poisonBeforeBlock.getAmplifier();
 
+            float beforeControlHarming = instantControl.getHealth();
+            MobEffects.HARM.applyInstantenousEffect(potionSource, potionSource, instantControl, 0, 1.0D);
+            helper.assertTrue(instantControl.getHealth() < beforeControlHarming,
+                    "unshielded survival control must take real Harming damage");
             float beforeHarming = player.getHealth();
             MobEffects.HARM.applyInstantenousEffect(potionSource, potionSource, player, 0, 1.0D);
             float afterHarming = player.getHealth();
@@ -123,6 +142,10 @@ public final class FeedbackGameTests implements FabricGameTest {
             DamageSource directMagic = helper.getLevel().damageSources().magic();
             helper.assertTrue(directMagic.is(DamageTypes.MAGIC),
                     "fixture must also exercise direct magic damage");
+            float beforeControlMagic = directControl.getHealth();
+            helper.assertTrue(directControl.hurt(directMagic, 6.0F)
+                            && directControl.getHealth() < beforeControlMagic,
+                    "unshielded survival control must take real direct magic damage");
             boolean directApplied = player.hurt(directMagic, 6.0F);
             helper.assertFalse(directApplied,
                     "raised Feedback must cancel direct magic damage");

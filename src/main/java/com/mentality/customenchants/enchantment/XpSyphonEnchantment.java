@@ -31,10 +31,8 @@ public class XpSyphonEnchantment extends Enchantment {
         return getMinCost(level) + 15;
     }
 
-    @Override
-    public void doPostAttack(LivingEntity attacker, Entity target, int level) {
+    public static void applyXpSyphon(Player attacker, Entity target, int level) {
         if (!ModConfig.get().xpSyphonEnabled) return;
-        if (!(attacker instanceof Player)) return;
         if (!(target instanceof LivingEntity)) return;
         if (!(attacker.level() instanceof ServerLevel serverLevel)) return;
 

@@ -39,14 +39,17 @@ class ResourceContractTest {
         JsonObject metadata = JsonParser.parseString(text).getAsJsonObject();
         assertEquals("custom-enchants", metadata.get("id").getAsString());
         assertEquals("${version}", metadata.get("version").getAsString());
+        assertEquals(1, metadata.getAsJsonArray("authors").size());
+        assertEquals("MrMentality", metadata.getAsJsonArray("authors").get(0).getAsString());
+        assertEquals("GPL-3.0-only", metadata.get("license").getAsString());
         assertEquals("~1.20.1", metadata.getAsJsonObject("depends").get("minecraft").getAsString());
         assertEquals(">=17", metadata.getAsJsonObject("depends").get("java").getAsString());
         assertEquals(">=0.92.7+1.20.1", metadata.getAsJsonObject("depends").get("fabric-api").getAsString());
         assertFalse(metadata.getAsJsonObject("depends").get("fabric-api").getAsString().equals("*"));
         assertEquals(">=11.1.118", metadata.getAsJsonObject("depends").get("cloth-config").getAsString());
         assertEquals(">=7.2.2", metadata.getAsJsonObject("suggests").get("modmenu").getAsString());
-        assertEquals("https://github.com/sqwiziiy/Custom-Enchants", metadata.getAsJsonObject("contact").get("sources").getAsString());
-        assertEquals("https://github.com/sqwiziiy/Custom-Enchants/issues", metadata.getAsJsonObject("contact").get("issues").getAsString());
+        assertEquals("https://github.com/MrMentality/Custom-Enchants", metadata.getAsJsonObject("contact").get("sources").getAsString());
+        assertEquals("https://github.com/MrMentality/Custom-Enchants/issues", metadata.getAsJsonObject("contact").get("issues").getAsString());
         assertEquals("client", metadata.getAsJsonArray("mixins").get(1).getAsJsonObject().get("environment").getAsString());
         assertTrue(metadata.getAsJsonArray("mixins").size() == 2);
     }
@@ -66,9 +69,43 @@ class ResourceContractTest {
             }
         }
         JsonObject en = readJson("src/main/resources/assets/custom-enchants/lang/en_us.json");
-        for (String id : ENCHANTMENT_IDS) {
-            assertNotNull(en.get("enchantment.custom-enchants." + id), "missing translation for " + id);
+        JsonObject ru = readJson("src/main/resources/assets/custom-enchants/lang/ru_ru.json");
+        String currentGuide = read("ENCHANTMENTS_RU.md");
+        // Reviewed display labels are distinct from stable registry/config IDs. Keep all
+        // item names, category names and the active bilingual guide in sync.
+        List<String> reviewedNames = List.of(
+                "glow_strike|Glow Strike|Сияющий удар",
+                "double_jump|Double Jump|Двойной прыжок",
+                "drill|Drill|Бур",
+                "poison_blade|Poison Blade|Ядовитый клинок",
+                "lumberjack|Lumberjack|Лесоруб",
+                "shadow_blade|Shadow Blade|Теневой клинок",
+                "magnet|Magnet|Магнит",
+                "auto_smelt|Auto Smelt|Автоплавка",
+                "vegetation|Vegetation|Вегетация",
+                "rebound|Rebound|Отскок",
+                "feedback|Feedback|Отклик",
+                "second_wind|Second Wind|Второе дыхание",
+                "guardians_grace|Guardian's Grace|Милость хранителя",
+                "vulnerability|Vulnerability|Уязвимость",
+                "tether_master|Tether Master|Мастер лески",
+                "sky_rage|Sky Rage|Ярость неба",
+                "xp_syphon|XP Syphon|Извлечение опыта",
+                "kinetic_discharge|Kinetic Discharge|Кинетический разряд",
+                "sculk_bloom|Sculk Bloom|Скалковое цветение"
+        );
+        Set<String> reviewedIds = new HashSet<>();
+        for (String row : reviewedNames) {
+            String[] fields = row.split("\\|", -1);
+            String id = fields[0], enName = fields[1], ruName = fields[2];
+            assertTrue(reviewedIds.add(id), "duplicate title " + id);
+            assertEquals(enName, en.get("enchantment.custom-enchants." + id).getAsString());
+            assertEquals(ruName, ru.get("enchantment.custom-enchants." + id).getAsString());
+            assertEquals(enName, en.get("config.custom-enchants.category." + id).getAsString());
+            assertEquals(ruName, ru.get("config.custom-enchants.category." + id).getAsString());
+            assertTrue(currentGuide.contains("| " + ruName + " (" + enName + ") |"), "guide title mismatch " + id);
         }
+        assertEquals(ENCHANTMENT_IDS, reviewedIds);
         assertFalse(read("README.md").toLowerCase().contains("steady footing"));
         assertFalse(read("CHANGELOG_EN.md").toLowerCase().contains("steady footing"));
     }
@@ -123,8 +160,12 @@ class ResourceContractTest {
         assertEquals(44, definitions);
         assertEquals(44, uniqueBooks.size());
         assertTrue(trades.contains("new ItemStack(Items.BOOK, 1)"));
-        assertTrue(initializer.contains("for (int villagerLevel = 1; villagerLevel <= 5; villagerLevel++)"));
-        assertTrue(initializer.contains("LibrarianEnchantTrade.random(random)"));
+        assertFalse(initializer.contains("TradeOfferHelper"));
+        assertFalse(initializer.contains("registerVillagerTrades"));
+        String mixin = read("src/main/java/com/mentality/customenchants/mixin/LibrarianBookTradeMixin.java");
+        assertTrue(mixin.contains("VillagerTrades$EnchantBookForEmeralds"));
+        assertTrue(mixin.contains("LibrarianEnchantTrade.repriceGeneratedBook(original)"));
+        assertTrue(trades.contains("find(selected.getKey(), selected.getValue())"));
     }
 
     @Test

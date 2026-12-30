@@ -107,20 +107,20 @@ public class ModConfig {
     public int guardiansGraceChanceL2 = 20;
     public int guardiansGraceChanceL3 = 30;
 
-    // Vulnerability (Аналитик) settings
+    // Vulnerability (Уязвимость) settings
     public boolean vulnerabilityEnabled = true;
     public int vulnerabilityIgnoreL1 = 10;
     public int vulnerabilityIgnoreL2 = 20;
     public int vulnerabilityIgnoreL3 = 30;
 
-    // Tether Master (Крепкая нить) settings
+    // Tether Master (Мастер лески) settings
     public boolean tetherMasterEnabled = true;
 
-    // Sky Rage (Ярость Неба) settings
+    // Sky Rage (Ярость неба) settings
     public boolean skyRageEnabled = true;
     public int skyRageCooldownTicks = 0;
 
-    // XP Syphon (Собиратель искр) settings
+    // XP Syphon (Извлечение опыта) settings
     public boolean xpSyphonEnabled = true;
 
     // Kinetic Discharge (Кинетический разряд) settings
@@ -210,6 +210,9 @@ public class ModConfig {
     }
 
     static boolean save(Path configPath) {
+        // The UI and JSON loader must share the same invariants immediately,
+        // even if the configured destination cannot be written.
+        ConfigValidator.normalize(INSTANCE);
         Path absolutePath = configPath.toAbsolutePath();
         Path parent = absolutePath.getParent();
         if (parent == null) {

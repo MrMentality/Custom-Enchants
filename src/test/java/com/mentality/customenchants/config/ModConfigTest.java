@@ -129,6 +129,42 @@ class ModConfigTest {
     }
 
     @Test
+    void saveEnforcesSameInvariantsAsLoadWithoutRestart() throws Exception {
+        Path path = tempDir.resolve("custom-enchants.json");
+        ModConfig config = ModConfig.get();
+        config.glowStrikeDurationL1 = 120;
+        config.glowStrikeDurationL2 = 10;
+        config.glowStrikeDurationL3 = 0;
+        config.secondWindCooldown = 0;
+        config.skyRageCooldownTicks = 6000;
+        config.kineticDischargeKnockbackL1 = 3.0f;
+        config.kineticDischargeKnockbackL2 = 1.0f;
+        config.kineticDischargeKnockbackL3 = 2.0f;
+        assertTrue(ModConfig.save(path));
+        assertEquals(120, config.glowStrikeDurationL2);
+        assertEquals(120, config.glowStrikeDurationL3);
+        assertEquals(3.0f, config.kineticDischargeKnockbackL2);
+        assertEquals(3.0f, config.kineticDischargeKnockbackL3);
+        assertEquals(0, config.secondWindCooldown);
+        assertEquals(6000, config.skyRageCooldownTicks);
+        String saved = Files.readString(path);
+        ModConfig.load(path);
+        assertEquals(saved, Files.readString(path));
+        assertEquals(120, ModConfig.get().glowStrikeDurationL3);
+    }
+
+    @Test
+    void failedSaveStillEnforcesLiveConfigInvariants() throws Exception {
+        Path notDirectory = tempDir.resolve("not-a-directory");
+        Files.writeString(notDirectory, "preserve");
+        ModConfig.get().glowStrikeDurationL1 = 120;
+        ModConfig.get().glowStrikeDurationL2 = 10;
+        assertFalse(ModConfig.save(notDirectory.resolve("custom-enchants.json")));
+        assertEquals(120, ModConfig.get().glowStrikeDurationL2);
+        assertEquals("preserve", Files.readString(notDirectory));
+    }
+
+    @Test
     void brokenBackupPreservesOriginalBytes() throws Exception {
         Path path = write("{\n  \"magnetRadius\": \"not-a-number\"\n}");
         byte[] original = Files.readAllBytes(path);

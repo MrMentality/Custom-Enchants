@@ -6,7 +6,15 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "com.mentality.customenchants.gametest.CustomEnchantsGameTests"
+      "com.mentality.customenchants.gametest.CustomEnchantsGameTests",
+      "com.mentality.customenchants.gametest.FeedbackGameTests",
+      "com.mentality.customenchants.gametest.LibrarianTradeGameTests",
+      "com.mentality.customenchants.gametest.DoubleJumpGameTests",
+      "com.mentality.customenchants.gametest.CombatRegressionGameTests",
+      "com.mentality.customenchants.gametest.UtilityGameTests",
+      "com.mentality.customenchants.gametest.AcquisitionGameTests",
+      "com.mentality.customenchants.gametest.LegacyMeleeDispatchGameTests",
+      "com.mentality.customenchants.gametest.LumberjackComboGameTests"
     ]
   },
   "depends": {

@@ -11,10 +11,13 @@
 		"ProjectileContextCrossbowMixin",
 		"ProjectileContextTridentCaptureMixin",
 		"ThrownTridentMixin",
+		"MeleeEnchantmentEffectsMixin",
 		"KillingWeaponContextMixin",
 		"ItemEntityOwnershipAccessor",
 		"ItemEntityPickupDelayAccessor",
 		"AnvilMenuMixin",
+		"LibrarianBookTradeMixin",
+		"EnchantmentAcquisitionMixin",
 		"ShieldReboundMixin",
 		"ShieldFeedbackMixin",
 		"ShieldGuardianGraceMixin",
@@ -24,7 +27,8 @@
 		"SkyRageMixin",
 		"AutoSmeltBlockDropsMixin",
 		"MagnetBlockDropContextMixin",
-		"MagnetFinalItemSpawnMixin"
+		"MagnetFinalItemSpawnMixin",
+		"LumberjackPrimaryBreakMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

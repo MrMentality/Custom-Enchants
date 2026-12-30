@@ -1,15 +1,16 @@
 package com.mentality.customenchants.trade;
 
 import com.mentality.customenchants.enchantment.ModEnchantments;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.trading.MerchantOffer;
 
 import java.util.List;
+import java.util.Optional;
 
 /** Canonical librarian custom enchanted-book offers for Minecraft 1.20.1. */
 public record LibrarianEnchantTrade(Enchantment enchantment, int bookLevel, int villagerLevel,
@@ -19,6 +20,10 @@ public record LibrarianEnchantTrade(Enchantment enchantment, int bookLevel, int 
     public MerchantOffer createOffer() {
         ItemStack enchantedBook = EnchantedBookItem.createForEnchantment(
                 new EnchantmentInstance(enchantment, bookLevel));
+        return createOffer(enchantedBook);
+    }
+
+    private MerchantOffer createOffer(ItemStack enchantedBook) {
         return new MerchantOffer(
                 new ItemStack(Items.EMERALD, emeralds),
                 new ItemStack(Items.BOOK, 1),
@@ -28,10 +33,42 @@ public record LibrarianEnchantTrade(Enchantment enchantment, int bookLevel, int 
                 priceMultiplier);
     }
 
-    /** Picks one custom enchanted-book definition for the current librarian trade roll. */
-    public static LibrarianEnchantTrade random(RandomSource random) {
-        List<LibrarianEnchantTrade> offers = all();
-        return offers.get(random.nextInt(offers.size()));
+    /** Exact canonical definition for an enchantment and level already chosen by vanilla. */
+    public static Optional<LibrarianEnchantTrade> find(Enchantment enchantment, int bookLevel) {
+        return all().stream()
+                .filter(row -> row.enchantment() == enchantment && row.bookLevel() == bookLevel)
+                .findFirst();
+    }
+
+    /**
+     * Reprice only a fresh standard vanilla book offer, retaining its exact selected book.
+     * Vanilla owns registry selection, level, slot count, and all RNG. Unknown, nonstandard
+     * and vanilla/other-mod books keep the original object; never draw a replacement book.
+     */
+    public static MerchantOffer repriceGeneratedBook(MerchantOffer original) {
+        if (original == null || !original.getBaseCostA().is(Items.EMERALD)
+                || original.getBaseCostA().getCount() <= 0 || original.getBaseCostA().getCount() > 64
+                || original.getBaseCostA().getTag() != null
+                || !original.getCostB().is(Items.BOOK) || original.getCostB().getCount() != 1
+                || original.getCostB().getTag() != null
+                || !original.getResult().is(Items.ENCHANTED_BOOK) || original.getResult().getCount() != 1
+                || original.getUses() != 0 || original.getDemand() != 0 || original.getSpecialPriceDiff() != 0
+                || original.getMaxUses() != 12 || original.getPriceMultiplier() != 0.2f
+                || !original.shouldRewardExp()) {
+            return original;
+        }
+
+        ItemStack book = original.getResult();
+        if (EnchantedBookItem.getEnchantments(book).size() != 1) return original;
+        var enchantments = EnchantmentHelper.getEnchantments(book);
+        if (enchantments.size() != 1) return original;
+        var selected = enchantments.entrySet().iterator().next();
+        // Existing Enabled settings control the gameplay effect, not acquisition.
+        // Do not change the vanilla isTradeable policy or inject disabled entries.
+        if (!selected.getKey().isTradeable()) return original;
+        return find(selected.getKey(), selected.getValue())
+                .map(row -> row.createOffer(book.copy()))
+                .orElse(original);
     }
 
     private static LibrarianEnchantTrade t(Enchantment enchantment, int bookLevel, int villagerLevel,

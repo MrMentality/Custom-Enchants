@@ -2,22 +2,25 @@
 
 > [Русская версия](README_RU.md)
 
-[![CI](https://github.com/sqwiziiy/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=3.2%2F1.20.1)](https://github.com/sqwiziiy/Custom-Enchants/actions/workflows/ci.yml)
+[![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=3.2%2F1.20.1)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml)
 
-Version `3.2.4` · Minecraft `1.20.1` · Fabric · Java `17` · [Releases](https://github.com/sqwiziiy/Custom-Enchants/releases) · [Documentation](https://sqwiziiy.github.io/Custom-Enchants/) · [Issues](https://github.com/sqwiziiy/Custom-Enchants/issues)
+Source version `3.3.0` · Minecraft `1.20.1` · Fabric · Java `17` · [Releases](https://github.com/MrMentality/Custom-Enchants/releases) · [Documentation](ENCHANTMENTS.md) · [Issues](https://github.com/MrMentality/Custom-Enchants/issues)
 
-Minecraft 1.20.1 Fabric mod with 19 configurable gameplay enchantments. The
-server owns gameplay state; Cloth Config and Mod Menu provide configuration UI
-when installed on the client.
+Minecraft 1.20.1 Fabric mod with 19 configurable gameplay enchantments.
+Gameplay is server-authoritative; Cloth Config is required, and optional Mod
+Menu opens the client configuration screen. Double Jump uses client/server
+communication, so install the same compatible mod build on both sides when playing
+on a dedicated server. See the [current enchantment reference](ENCHANTMENTS.md)
+and [release notes](RELEASE_NOTES_3.3.0.md) for the 3.3.0 changes.
 
 ## Contents
 
 - [Enchantment reference](ENCHANTMENTS.md)
 - [Configuration reference](CONFIGURATION.md)
-- [3.2.4 release notes](RELEASE_NOTES_3.2.4.md)
+- [3.3.0 release notes](RELEASE_NOTES_3.3.0.md)
 - [Changelog](CHANGELOG_EN.md)
-- [Source repository](https://github.com/sqwiziiy/Custom-Enchants)
-- [Issues](https://github.com/sqwiziiy/Custom-Enchants/issues)
+- [Source repository](https://github.com/MrMentality/Custom-Enchants)
+- [Issues](https://github.com/MrMentality/Custom-Enchants/issues)
 
 ## Compatibility
 
@@ -30,12 +33,43 @@ when installed on the client.
 
 All 19 enchantments, their supported items, levels, conflicts, librarian
 trades, configuration fields, and known limitations are documented in the
-reference files above. The project is licensed under CC0-1.0.
+reference files above. License: [GPL-3.0-only](LICENSE).
 
 ## Installation
 
-Download `custom-enchants-3.2.4.jar` from the [3.2.4 release](https://github.com/sqwiziiy/Custom-Enchants/releases/tag/v3.2.4) and place it in the Fabric `mods/` directory. Required dependencies are Fabric Loader `>=0.18.4`, Fabric API `>=0.92.7+1.20.1`, Cloth Config `>=11.1.118`, and Java `>=17`; Mod Menu `>=7.2.2` is optional.
+Use `custom-enchants-3.3.0.jar` for **Minecraft 1.20.1** from the
+[releases page](https://github.com/MrMentality/Custom-Enchants/releases) when
+available, or build it from source using the instructions below. Place the JAR
+in the Fabric `mods/` directory, replacing the older Custom Enchants JAR.
+Do not use the Minecraft 1.21.x builds on this version. The previously
+published [3.2.4 release](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.4)
+remains available separately.
 
-## Known limitation
+## Current source highlights
 
-On Minecraft 1.20.1, Magnet + Lumberjack generally collects linked drops, but complex real-tree layouts can leave some secondary log drops on nearby ground. The release contract preserves all drops: no item loss or duplication is accepted.
+- **Librarians:** vanilla selects the book and its level in the original trade
+  slot; custom offers retain the documented prices, uses and XP. Existing saved
+  trades are unchanged.
+- **Double Jump:** the Minecraft 1.20.1 server-authoritative jump remains the
+  reference for movement, including sprint impulse and one jump per airtime.
+- **Lumberjack + Magnet:** exact successful secondary log drops can be collected
+  beyond the ordinary Magnet radius. The original block retains the normal
+  radius. A broken axe stops felling; uncollected items remain in the world.
+  Detached natural leaves decay quickly and drop normal physical loot;
+  persistent, supported and unverified leaves remain.
+- **Correctness:** confirmed attack effects, projectile snapshots, Second Wind's
+  timing, successful rod retrieval, real sky access, block-break protection,
+  actual Auto Smelt loot, and acquisition rules have focused regressions.
+
+## Build and verification
+
+Use the pinned Gradle wrapper with Java 17 and Python 3.8+:
+
+```bash
+./gradlew --no-daemon clean test check build verifyReleaseJar gameTest dedicatedServerSmoke
+```
+
+The intended normal build artifact is `build/libs/custom-enchants-3.3.0.jar`.
+See [verification gates](gradle/verification/README.md) for what each check proves
+and its limits. A passing dedicated initialization smoke stops at an unaccepted
+EULA; it does not replace a real gameplay or multiplayer test.

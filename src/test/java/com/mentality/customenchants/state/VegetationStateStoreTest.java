@@ -4,17 +4,24 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.Level;
+import net.minecraft.SharedConstants;
+import net.minecraft.server.Bootstrap;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class VegetationStateStoreTest {
-    private static final ResourceKey<Level> OVERWORLD = ResourceKey.create(
-            Registries.DIMENSION,
-            new ResourceLocation("test", "overworld"));
-    private static final ResourceKey<Level> NETHER = ResourceKey.create(
-            Registries.DIMENSION,
-            new ResourceLocation("test", "nether"));
+    private static ResourceKey<Level> OVERWORLD;
+    private static ResourceKey<Level> NETHER;
+
+    @BeforeAll
+    static void bootstrapMinecraftRegistries() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        OVERWORLD = ResourceKey.create(Registries.DIMENSION, new ResourceLocation("test", "overworld"));
+        NETHER = ResourceKey.create(Registries.DIMENSION, new ResourceLocation("test", "nether"));
+    }
 
     @Test
     void positionIdentityIncludesDimensionAndExpires() {

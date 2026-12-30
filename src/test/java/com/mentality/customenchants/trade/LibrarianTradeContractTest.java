@@ -19,12 +19,23 @@ class LibrarianTradeContractTest {
     }
 
     @Test
-    void customBooksAreNotGatedByLegacyVillagerTier() throws Exception {
+    void customBooksUseTheVanillaSelectionWithoutExtraFactoryOrTierGate() throws Exception {
         String initializer = Files.readString(Path.of(
                 "src/main/java/com/mentality/customenchants/CustomEnchantsMod.java"));
+        String mixin = Files.readString(Path.of(
+                "src/main/java/com/mentality/customenchants/mixin/LibrarianBookTradeMixin.java"));
+        String trade = Files.readString(Path.of(
+                "src/main/java/com/mentality/customenchants/trade/LibrarianEnchantTrade.java"));
 
-        assertTrue(initializer.contains("for (int villagerLevel = 1; villagerLevel <= 5; villagerLevel++)"));
-        assertTrue(initializer.contains("LibrarianEnchantTrade.random(random)"));
-        assertFalse(initializer.contains("definition.villagerLevel()"));
+        assertFalse(initializer.contains("TradeOfferHelper"));
+        assertFalse(initializer.contains("registerVillagerTrades"));
+        assertTrue(mixin.contains("VillagerTrades$EnchantBookForEmeralds"));
+        assertTrue(mixin.contains("@At(\"RETURN\")"));
+        assertTrue(mixin.contains("VillagerProfession.LIBRARIAN"));
+        assertTrue(mixin.contains("LibrarianEnchantTrade.repriceGeneratedBook(original)"));
+        assertTrue(trade.contains("find(selected.getKey(), selected.getValue())"));
+        assertTrue(trade.contains("row.createOffer(book.copy())"));
+        assertFalse(trade.contains("nextInt("));
+        assertFalse(trade.contains("definition.villagerLevel()"));
     }
 }

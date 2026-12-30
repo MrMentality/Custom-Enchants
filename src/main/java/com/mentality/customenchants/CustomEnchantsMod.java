@@ -11,10 +11,7 @@ import com.mentality.customenchants.enchantment.SculkBloomHandler;
 import com.mentality.customenchants.enchantment.SecondWindHandler;
 import com.mentality.customenchants.enchantment.VegetationHandler;
 import com.mentality.customenchants.lifecycle.ServerStateLifecycle;
-import com.mentality.customenchants.trade.LibrarianEnchantTrade;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
-import net.minecraft.world.entity.npc.VillagerProfession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,17 +33,7 @@ public class CustomEnchantsMod implements ModInitializer {
         KineticDischargeHandler.register();
         SculkBloomHandler.register();
         ServerStateLifecycle.register();
-        registerVillagerTrades();
         LOGGER.info("Mentalitys | Custom Enchantments initialized!");
     }
 
-    private void registerVillagerTrades() {
-        // Every librarian tier gets one custom-book roll; any defined custom enchantment level
-        // can appear from novice onward instead of being locked behind a fixed villager tier.
-        for (int villagerLevel = 1; villagerLevel <= 5; villagerLevel++) {
-            TradeOfferHelper.registerVillagerOffers(VillagerProfession.LIBRARIAN, villagerLevel,
-                    factories -> factories.add(
-                            (trader, random) -> LibrarianEnchantTrade.random(random).createOffer()));
-        }
-    }
 }
