@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="../src/main/resources/assets/custom-enchants/icon.png" alt="Custom Enchantments" width="96" />
+<img src="assets/custom-enchants.png" alt="Custom Enchantments" width="96" />
 
 # Custom Enchantments
 
@@ -31,7 +31,7 @@
 
 ## Поддерживаемые версии
 
-Семейства исходников содержат отдельные сборки для каждой точной версии Minecraft. Версия мода — **3.3.0**, загрузчик — Fabric.
+Стабильный релиз **3.3.0** для Fabric доступен для 18 точных версий Minecraft. В `main` находятся документация и центральные инструменты публикации; исходники и сборки Minecraft находятся в двух ветках семейств.
 
 | Minecraft | Java | Ветка исходников | CI |
 | --- | --- | --- | --- |
@@ -39,7 +39,7 @@
 | 1.20.5–1.20.6 | 21 | [`mc/1.20`](https://github.com/MrMentality/Custom-Enchants/tree/mc/1.20) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=mc%2F1.20)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3Amc%2F1.20) |
 | 1.21–1.21.11 | 21 | [`mc/1.21`](https://github.com/MrMentality/Custom-Enchants/tree/mc/1.21) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=mc%2F1.21)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3Amc%2F1.21) |
 
-Готовые опубликованные сборки доступны на [GitHub Releases](https://github.com/MrMentality/Custom-Enchants/releases) и [Modrinth](https://modrinth.com/mod/mentalitys-custom-enchants). Исходные релизы 3.3.0 для [1.20.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0), [1.21.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-mc1.21.1) и [1.21.11](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-mc1.21.11) сохраняются без изменений.
+Для новых версий совместимости скачайте точный JAR из [релиза семейства Minecraft 1.20](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-family-1.20) или [релиза семейства Minecraft 1.21](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-family-1.21). Все 18 точных версий доступны на [Modrinth](https://modrinth.com/mod/mentalitys-custom-enchants). Исходные релизы 3.3.0 для [1.20.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0), [1.21.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-mc1.21.1) и [1.21.11](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-mc1.21.11) сохраняются без изменений.
 
 ### Зависимости
 
@@ -57,7 +57,7 @@
 
 ## Сборка из исходников
 
-Выберите ветку семейства и точную версию Minecraft. Используйте соответствующую версию Java, Python 3.8+ для инструментов проверки и Gradle Wrapper из выбранной ветки. Например, для Minecraft 1.20.4 (Java 17):
+В `main` нет Gradle-сборки мода. Выберите ветку семейства и точную версию Minecraft. Используйте соответствующую версию Java, Python 3.8+ для инструментов проверки и Gradle Wrapper из выбранной ветки. Например, для Minecraft 1.20.4 (Java 17):
 
 ```bash
 git switch mc/1.20
@@ -82,6 +82,7 @@ git switch mc/1.21
 - [Справочник настроек](CONFIGURATION_RU.md)
 - [Ветки исходников](BRANCHES.md)
 - [История изменений](CHANGELOG.md) · [Архив версий](releases/README.md)
+- [Порядок публикации для автора](RELEASE_WORKFLOW.md)
 - [Сообщить об ошибке](https://github.com/MrMentality/Custom-Enchants/issues)
 
 ## Лицензия

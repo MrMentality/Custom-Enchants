@@ -13,8 +13,11 @@ logs/
 .DS_Store
 Thumbs.db
 
-# Keep local reports private; track only the public guide and release notes.
+# Keep local reports private; track only public documentation and assets.
 /docs/*
+!/docs/assets/
+/docs/assets/*
+!/docs/assets/custom-enchants.png
 !/docs/ABOUT.md
 !/docs/BRANCHES.md
 !/docs/CHANGELOG.md
@@ -25,6 +28,7 @@ Thumbs.db
 !/docs/ENCHANTMENTS.md
 !/docs/ENCHANTMENTS_RU.md
 !/docs/FAMILY_RELEASE.ru.md
+!/docs/RELEASE_WORKFLOW.md
 !/docs/release-tools/
 /docs/release-tools/*
 !/docs/release-tools/owner-family-dispatch.py

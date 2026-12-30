@@ -5,7 +5,14 @@ All notable changes to the **Mentalitys | Custom Enchantments** mod are document
 
 ## [3.3.0]
 
-### Minecraft 1.21.11 — prepared maintenance release
+### Stable family compatibility release
+
+- 3.3.0 is published for all 18 exact Minecraft targets from 1.20.1 through 1.21.11. The [1.20 family release](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-family-1.20) adds five targets, and the [1.21 family release](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-family-1.21) adds ten. The original three single-version releases remain unchanged.
+- Minecraft source and build CI are maintained in `mc/1.20` and `mc/1.21`; `main` holds documentation and central release tooling. No new gameplay version or enchantment is introduced by this repository cleanup.
+
+### Minecraft 1.21.11 — original maintenance release record
+
+> Historical record from before family compatibility expansion.
 
 - Updated repository links, author metadata, English/Russian reference docs and displayed enchantment names; registry IDs, config keys and dependency versions are preserved.
 - Librarian custom books now share the vanilla enchanted-book factory instead of adding a second slot. The 44 canonical custom prices, stock, XP and multiplier are retained; existing saves and non-custom rolls are not rewritten.
@@ -14,7 +21,7 @@ All notable changes to the **Mentalitys | Custom Enchantments** mod are document
 - Aligned config-screen numeric limits with existing backend bounds, including safe normalization on save. No new balance settings or config schema change.
 - Corrected additional native block breaking, Auto Smelt drop scoping, and Magnet attribution/pickup delay. Exact linked Lumberjack secondary log drops may be collected beyond ordinary Magnet radius; unrelated or uncollected items keep native behavior.
 - Lumberjack completes the ordinary initiating break, stops on broken/replaced axes, and decays only natural connected leaves proved to have lost support, with native no-tool drops. Placed/supported/unrelated leaves are preserved; no global tick change.
-- Added focused regression tests and strict release-artifact, GameTest-inventory and dedicated initialization evidence gates. See the [verification guide](../gradle/verification/README.md).
+- Added focused regression tests and strict release-artifact, GameTest-inventory and dedicated initialization evidence gates. See the [original 1.21.11 verification guide](https://github.com/MrMentality/Custom-Enchants/blob/v3.3.0-mc1.21.11/gradle/verification/README.md).
 
 Version 3.3.0 is prepared for this branch and the two other existing Minecraft versions. This does not overwrite the published 3.2.5 JAR or tag or expand supported Minecraft versions. See [3.3.0 release notes](releases/RELEASE_NOTES_3.3.0.md).
 

@@ -193,7 +193,7 @@ def git_bytes(commit, path):
 
 
 def validate_source_and_jar(p, jar_bytes, directory):
-    trusted = ROOT / "gradle/verification/verify.py"
+    trusted = ROOT / ".github/scripts/legacy-trusted/verify.py"
     require(git_bytes(p["sha"], "gradle/verification/verify.py") == trusted.read_bytes(), "Target release verifier differs from trusted main; review required")
     verifier = runpy.run_path(str(trusted))
     props = directory / "gradle.properties"
@@ -304,4 +304,7 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # The standalone release workflow is retired. Keep importable legacy
+    # helpers for the family release guard and historical offline fixtures.
+    print("Standalone publication is retired; use the owner family workflows on main.", file=sys.stderr)
+    sys.exit(1)

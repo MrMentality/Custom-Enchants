@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/main/resources/assets/custom-enchants/icon.png" alt="Custom Enchantments" width="96" />
+<img src="docs/assets/custom-enchants.png" alt="Custom Enchantments" width="96" />
 
 # Custom Enchantments
 
@@ -31,7 +31,7 @@ See the [complete enchantment guide](docs/ENCHANTMENTS.md) for all 19 enchantmen
 
 ## Supported versions
 
-The source families provide a separate build for each exact Minecraft version. The mod version is **3.3.0**, for Fabric.
+The stable Fabric release is **3.3.0**, available for 18 exact Minecraft versions. The `main` branch contains the project documentation and central release tooling; all Minecraft source and builds live in the two family branches.
 
 | Minecraft | Java | Source branch | CI |
 | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ The source families provide a separate build for each exact Minecraft version. T
 | 1.20.5–1.20.6 | 21 | [`mc/1.20`](https://github.com/MrMentality/Custom-Enchants/tree/mc/1.20) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=mc%2F1.20)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3Amc%2F1.20) |
 | 1.21–1.21.11 | 21 | [`mc/1.21`](https://github.com/MrMentality/Custom-Enchants/tree/mc/1.21) | [![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=mc%2F1.21)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml?query=branch%3Amc%2F1.21) |
 
-Published builds are available on [GitHub Releases](https://github.com/MrMentality/Custom-Enchants/releases) and [Modrinth](https://modrinth.com/mod/mentalitys-custom-enchants). The original 3.3.0 releases for [1.20.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0), [1.21.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-mc1.21.1), and [1.21.11](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-mc1.21.11) remain unchanged.
+For the new compatibility targets, download the exact JAR from the [Minecraft 1.20 family release](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-family-1.20) or [Minecraft 1.21 family release](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-family-1.21). All 18 exact versions are listed on [Modrinth](https://modrinth.com/mod/mentalitys-custom-enchants). The original 3.3.0 releases for [1.20.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0), [1.21.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-mc1.21.1), and [1.21.11](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.3.0-mc1.21.11) remain unchanged.
 
 ### Dependencies
 
@@ -57,7 +57,7 @@ Gameplay settings are stored in `config/custom-enchants.json`. The server contro
 
 ## Build from source
 
-Choose the family branch and exact Minecraft version. Use the matching Java version, Python 3.8+ for verification tools, and the Gradle wrapper included in the selected branch. For example, Minecraft 1.20.4 (Java 17):
+There is no Gradle build on `main`. Choose the family branch and exact Minecraft version. Use the matching Java version, Python 3.8+ for verification tools, and the Gradle wrapper included in the selected branch. For example, Minecraft 1.20.4 (Java 17):
 
 ```bash
 git switch mc/1.20
@@ -82,6 +82,7 @@ The remapped JAR is in `build/<target>/libs/`: `custom-enchants-3.3.0-mc<target>
 - [Configuration reference](docs/CONFIGURATION.md)
 - [Source branches](docs/BRANCHES.md)
 - [Changelog](docs/CHANGELOG_EN.md) · [Release notes](docs/releases/README.md)
+- [Maintainer release workflow](docs/RELEASE_WORKFLOW.md)
 - [Report an issue](https://github.com/MrMentality/Custom-Enchants/issues)
 
 ## License

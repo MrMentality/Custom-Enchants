@@ -4,4 +4,4 @@
 
 - [Project on GitHub](https://github.com/MrMentality/Custom-Enchants)
 - [Bug reports](https://github.com/MrMentality/Custom-Enchants/issues)
-- [License](../LICENSE): new original contributions use GPL-3.0-only; code already published under CC0 remains available on its original terms.
+- [License](../LICENSE): GPL-3.0-only.

@@ -117,8 +117,8 @@ class GuardTests(unittest.TestCase):
 
     def test_trusted_jar_verifier_integration_fixture(self):
         # Synthetic packaging fixture; no real game/build, same verifier as published CI.
-        source=m.ROOT; props=(source/'gradle.properties').read_bytes();lic=(source/'LICENSE').read_bytes();verifier=(source/'gradle/verification/verify.py').read_bytes()
-        mod=json.loads((source/'src/main/resources/fabric.mod.json').read_text().replace('${version}','3.3.0'))
+        source=m.ROOT; fixtures=source/'.github/scripts/legacy-fixtures'; props=(fixtures/'gradle.properties').read_bytes();lic=(source/'LICENSE').read_bytes();verifier=(source/'.github/scripts/legacy-trusted/verify.py').read_bytes()
+        mod=json.loads((fixtures/'fabric.mod.json').read_text().replace('${version}','3.3.0'))
         def jar_bytes(meta):
             o=io.BytesIO()
             with zipfile.ZipFile(o,'w') as z:

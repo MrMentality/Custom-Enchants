@@ -88,7 +88,7 @@ def verify_checksum(p, jar, sums):
 
 def verify_jar(p, data, directory):
     # Only read data from the exact selected tag commit; execute the trusted main verifier only.
-    trusted = ROOT / "gradle/verification/verify.py"
+    trusted = ROOT / ".github/scripts/legacy-trusted/verify.py"
     require(git_bytes(p["sha"], "gradle/verification/verify.py") == trusted.read_bytes(), "Target release verifier differs from trusted main; review required")
     verifier = runpy.run_path(str(trusted))
     props, lic, jar = directory / "gradle.properties", directory / "LICENSE", directory / p["jar"]
@@ -220,4 +220,7 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    # The standalone release workflow is retired. Keep importable legacy
+    # helpers for the family release guard and historical offline fixtures.
+    print("Standalone publication is retired; use the owner family workflows on main.", file=sys.stderr)
+    sys.exit(1)

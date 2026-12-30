@@ -11,7 +11,7 @@ You are updating the **Mentalitys | Custom Enchantments** wiki site on the `wiki
 
 Read ALL of the following files before making any changes:
 
-- [gradle.properties](../../gradle.properties) — current `mod_version`
+- [1.20 family gradle.properties](https://github.com/MrMentality/Custom-Enchants/blob/mc/1.20/gradle.properties) and [1.21 family gradle.properties](https://github.com/MrMentality/Custom-Enchants/blob/mc/1.21/gradle.properties) — verify the same stable `mod_version` in both families; `main` is documentation/release tooling only.
 - [Enchantment reference](../../docs/ENCHANTMENTS.md) — items, levels and trades (1.20.1 reference, English)
 - [Справочник зачарований](../../docs/ENCHANTMENTS_RU.md) — items, levels and trades (1.20.1 reference, Russian)
 - [CHANGELOG.md](../../docs/CHANGELOG.md) — version history (Russian)
