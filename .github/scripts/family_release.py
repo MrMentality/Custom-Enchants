@@ -395,13 +395,32 @@ def release_notes(p, notes):
             + "See SHA256SUMS for release JAR hashes and CI-PROVENANCE.json for the complete matrix validation.\n")
 
 
-def tag_and_destination(api, p, *, must_exist):
+def matching_releases(api, p):
+    return [r for r in api.pages("/releases") if r.get("tag_name") == p["tag"]]
+
+
+def exact_existing_draft(api, p, expected_id=None):
+    matches = matching_releases(api, p)
+    require(len(matches) == 1, "Existing draft not uniquely visible")
+    release = matches[0]
+    require(release.get("draft") is True and release.get("prerelease") is False
+            and positive_int(release.get("id"))
+            and (expected_id is None or release["id"] == expected_id),
+            "Existing release is not the selected draft; refusing overwrite")
+    return release
+
+
+def tag_and_destination(api, p, *, must_exist, existing_draft_id=None):
     try:
         exact_owner_tag(api, p)
     except ApiError as error:
         require(error.status == 404 and not must_exist, "Owner-created exact family tag is required")
-    require(not any(r.get("tag_name") == p["tag"] for r in api.pages("/releases")),
-            "Family release or draft already exists; refusing overwrite")
+    if existing_draft_id is not None:
+        require(must_exist and positive_int(existing_draft_id), "Invalid existing draft recovery")
+        exact_existing_draft(api, p, existing_draft_id)
+    else:
+        require(not matching_releases(api, p),
+                "Family release or draft already exists; refusing overwrite")
 
 
 def manifest_bytes(p, records):
@@ -418,12 +437,12 @@ def sums_bytes(records):
                    for r in sorted((x for x in records if x["publish"]), key=lambda x: x["jar"])).encode("ascii")
 
 
-def prepare_family(api, p, directory, *, must_exist=True, source=git_bytes):
+def prepare_family(api, p, directory, *, must_exist=True, source=git_bytes, existing_draft_id=None):
     notes = reviewed_notes(p)
     current_branch(api, p)
     jobs = validated_run(api, p)
     artifacts = exact_artifacts(api, p)
-    tag_and_destination(api, p, must_exist=must_exist)
+    tag_and_destination(api, p, must_exist=must_exist, existing_draft_id=existing_draft_id)
     source_root = directory / "source"
     trusted_source(p, source_root, source=source)
     release = directory / "assets"
@@ -454,7 +473,7 @@ def prepare_family(api, p, directory, *, must_exist=True, source=git_bytes):
     current_branch(api, p)
     require(validated_run(api, p) == jobs and exact_artifacts(api, p) == artifacts,
             "CI evidence changed during release verification")
-    tag_and_destination(api, p, must_exist=must_exist)
+    tag_and_destination(api, p, must_exist=must_exist, existing_draft_id=existing_draft_id)
     return release, notes_path
 
 
@@ -470,13 +489,24 @@ def asset_index(p, release, *, draft):
     require(isinstance(assets, list) and len(assets) == len(expected)
             and {x.get("name") for x in assets} == expected, "Exact family release asset inventory mismatch")
     result = {}
+    download_refs = set()
     for a in assets:
-        url = f"https://github.com/{REPO}/releases/download/{p['tag']}/{a['name']}"
-        require(a.get("browser_download_url") == url and a.get("state") == "uploaded"
+        base = f"https://github.com/{REPO}/releases/download/"
+        url = a.get("browser_download_url")
+        # GitHub assigns a draft an untagged-<20 hex> download ref even when
+        # tag_name already points at the verified owner-created Git tag.
+        # Only drafts may use this transient ref; public URLs remain exact.
+        url_pattern = re.escape(base) + r"(" + re.escape(p["tag"])
+        if draft:
+            url_pattern += r"|untagged-[0-9a-f]{20}"
+        match = re.fullmatch(url_pattern + r")/" + re.escape(a["name"]), url or "")
+        require(match is not None and a.get("state") == "uploaded"
                 and positive_int(a.get("id")) and positive_int(a.get("size")) and a["size"] <= MAX_BYTES
                 and re.fullmatch(r"sha256:[0-9a-f]{64}", a.get("digest") or ""),
                 "Invalid family release asset state, size, digest or URL")
+        download_refs.add(match.group(1))
         result[a["name"]] = {key: a[key] for key in ("id", "name", "size", "digest", "browser_download_url")}
+    require(len(download_refs) == 1, "Inconsistent family release download refs")
     require(len({x["id"] for x in result.values()}) == len(result), "Duplicate release asset ID")
     return release["id"], result
 
@@ -492,16 +522,36 @@ def create_draft(api, p, assets, notes):
                "--notes-file", str(notes)]
     result = subprocess.run(command, cwd=ROOT, timeout=180, check=False, capture_output=True)
     require(result.returncode == 0, "Draft creation/upload failed; inspect GitHub before any retry")
+    verify_existing_draft(api, p, assets)
+
+
+def verify_existing_draft(api, p, assets, expected_id=None):
     exact_owner_tag(api, p)
-    matches = [r for r in api.pages("/releases") if r.get("tag_name") == p["tag"]]
-    require(len(matches) == 1, "Draft not uniquely visible; inspect GitHub")
-    release_id, actual = asset_index(p, matches[0], draft=True)
+    release_id, actual = asset_index(p, exact_existing_draft(api, p, expected_id), draft=True)
     for path in assets.iterdir():
         data = path.read_bytes()
         a = actual[path.name]
         require(a["size"] == len(data) and a["digest"] == "sha256:" + sha256(data),
                 "Uploaded draft asset differs from validated CI-derived bytes")
     print(f"Verified GitHub family DRAFT {p['tag']} (ID {release_id}); owner publication remains manual")
+
+
+def draft_family(api, p, directory, *, source=git_bytes):
+    # A previous run may have created the draft before readback failed.
+    # Never overwrite/re-upload: reconstruct the exact CI-derived bytes and
+    # compare all metadata against the same existing draft ID, read-only.
+    existing = matching_releases(api, p)
+    existing_id = None
+    if existing:
+        release = exact_existing_draft(api, p)
+        existing_id, _ = asset_index(p, release, draft=True)
+        print(f"Existing draft {existing_id}: verifying only, no upload")
+    assets, notes = prepare_family(api, p, directory, source=source,
+                                   existing_draft_id=existing_id)
+    if existing_id is None:
+        create_draft(api, p, assets, notes)
+    else:
+        verify_existing_draft(api, p, assets, existing_id)
 
 
 def public_release(api, p):
@@ -688,10 +738,10 @@ def main(argv=None):
             if args.output is not None:
                 require(not args.output.exists(), "Review directory already exists; refusing overwrite")
             with tempfile.TemporaryDirectory(prefix="ce-family-draft-") as tmp:
-                assets, notes = prepare_family(api, p, Path(tmp), must_exist=args.mode == "draft")
                 if args.mode == "draft":
-                    create_draft(api, p, assets, notes)
+                    draft_family(api, p, Path(tmp))
                 else:
+                    assets, notes = prepare_family(api, p, Path(tmp), must_exist=False)
                     require(not args.output.exists(), "Review directory already exists")
                     args.output.mkdir()
                     shutil.copytree(assets, args.output / "assets")

@@ -381,6 +381,56 @@ class GuardTests(unittest.TestCase):
                     self.assertEqual(call.call_count, 1)
                 self.assertTrue(gh.release["draft"])
 
+    def test_existing_draft_untagged_recovery_is_read_only(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            root = Path(tmp)
+            old = root / "old"; old.mkdir()
+            assets, _ = fr.prepare_family(self.gh, self.p, old, source=self.fixture.source)
+            self.gh.set_release(assets, draft=True)
+            for asset in self.gh.release["assets"]:
+                asset["browser_download_url"] = asset["browser_download_url"].replace(
+                    self.p["tag"], "untagged-44064d8552ec4bfd36ab")
+            recovery = root / "recovery"; recovery.mkdir()
+            with patch.object(fr, "create_draft") as call:
+                fr.draft_family(self.gh, self.p, recovery, source=self.fixture.source)
+                call.assert_not_called()
+            self.assertEqual(len(self.gh.downloads), 4 * len(self.p["targets"]))
+            self.assertEqual(len(self.gh.releases), 4)
+
+            # Same valid URL, but mismatching digest: never publish/recreate.
+            self.gh.release["assets"][0]["digest"] = "sha256:" + "0" * 64
+            wrong = root / "wrong"; wrong.mkdir()
+            with patch.object(fr, "create_draft") as call:
+                self.fail(fr.draft_family, self.gh, self.p, wrong, source=self.fixture.source)
+                call.assert_not_called()
+
+    def test_draft_url_validation_and_public_strictness(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            assets, _ = fr.prepare_family(self.gh, self.p, Path(tmp), source=self.fixture.source)
+            self.gh.set_release(assets, draft=True)
+            original = copy.deepcopy(self.gh.release)
+            for asset in original["assets"]:
+                asset["browser_download_url"] = asset["browser_download_url"].replace(
+                    self.p["tag"], "untagged-44064d8552ec4bfd36ab")
+            fr.asset_index(self.p, original, draft=True)
+            for transform in (
+                lambda u: u.replace("github.com", "example.com"),
+                lambda u: u.replace("untagged-44064d8552ec4bfd36ab", "untagged-" + "6"*20),
+                lambda u: u + "?extra=1",
+                lambda u: u.replace("untagged-44064d8552ec4bfd36ab", "v3.3.0-family-1.21"),
+            ):
+                bad = copy.deepcopy(original)
+                bad["assets"][0]["browser_download_url"] = transform(bad["assets"][0]["browser_download_url"])
+                self.fail(fr.asset_index, self.p, bad, draft=True)
+            public = copy.deepcopy(original)
+            public["draft"] = False
+            public["published_at"] = "2026-12-30T00:00:00Z"
+            self.fail(fr.asset_index, self.p, public, draft=False)
+            self.gh.release["draft"] = False
+            with patch.object(fr, "create_draft") as call:
+                self.fail(fr.draft_family, self.gh, self.p, Path(tmp), source=self.fixture.source)
+                call.assert_not_called()
+
     def test_native_gate_missing_exact_case_rejected(self):
         mc = "1.20.1"
         tv = fr.TRUST / "1.20" / fr.expected_gt_file(mc)
