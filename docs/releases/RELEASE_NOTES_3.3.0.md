@@ -30,6 +30,6 @@ and Java 17; use `custom-enchants-3.3.0.jar` for this version only.
 - Minecraft 1.20.1 · Fabric Loader >=0.18.4 · Java >=17
 - Fabric API >=0.92.7+1.20.1 · Cloth Config >=11.1.118 · Mod Menu >=7.2.2 (optional)
 - The regression suite checks exact GameTest inventory, release packaging, and dedicated
-  initialization. See [verification](gradle/verification/README.md) for the scope of each gate.
+  initialization. See [verification](../../gradle/verification/README.md) for the scope of each gate.
 
-[Full changelog](CHANGELOG_EN.md) · [Enchantments](ENCHANTMENTS.md) · [Configuration](CONFIGURATION.md)
+[Full changelog](../CHANGELOG_EN.md) · [Enchantments](../ENCHANTMENTS.md) · [Configuration](../CONFIGURATION.md)

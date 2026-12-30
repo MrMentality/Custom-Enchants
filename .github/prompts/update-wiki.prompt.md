@@ -1,41 +1,41 @@
 ---
-description: "Update the mod wiki (wiki/index.html) to match the latest mod version. Use when: updating wiki, wiki outdated, new enchantment added, version changed, sync wiki with mod."
+description: "Update the mod wiki (index.html on the wiki branch) to match the latest mod version. Use when: updating wiki, wiki outdated, new enchantment added, version changed, sync wiki with mod."
 name: "Update Mod Wiki"
 argument-hint: "Optional: brief description of what changed (e.g. 'added Frost Blade enchantment')"
 agent: "agent"
 ---
 
-You are updating the **Mentalitys | Custom Enchantments** wiki site located at `wiki/index.html`.
+You are updating the **Mentalitys | Custom Enchantments** wiki site on the `wiki` branch, separate from the source branch.
 
 ## Step 1 — Read source files in parallel
 
 Read ALL of the following files before making any changes:
 
 - [gradle.properties](../../gradle.properties) — current `mod_version`
-- [README.md](../../README.md) — full enchantment list with stats (English)
-- [README_RU.md](../../README_RU.md) — full enchantment list with stats (Russian)
-- [CHANGELOG.md](../../CHANGELOG.md) — version history (Russian)
-- [CHANGELOG_EN.md](../../CHANGELOG_EN.md) — version history (English)
-- [wiki/index.html](../index.html) — current wiki to update
+- [Enchantment reference](../../docs/ENCHANTMENTS.md) — items, levels and trades (1.20.1 reference, English)
+- [Справочник зачарований](../../docs/ENCHANTMENTS_RU.md) — items, levels and trades (1.20.1 reference, Russian)
+- [CHANGELOG.md](../../docs/CHANGELOG.md) — version history (Russian)
+- [CHANGELOG_EN.md](../../docs/CHANGELOG_EN.md) — version history (English)
+- [wiki branch](https://github.com/MrMentality/Custom-Enchants/tree/wiki) — current index.html and its wiki-base-3.2.2.html template
 
 ## Step 2 — Diff: find what is missing or outdated
 
 Compare source files against the current wiki and build a checklist:
 
 - [ ] **Version** — does `v{mod_version}` appear in: header `.site-subtitle`, footer `.footer-copy`, badge `.badge-version`?
-- [ ] **New enchantments** — are all enchantments from README present as `<article class="enchant-card">` blocks?
+- [ ] **New enchantments** — are all enchantments from the reference present as `<article class="enchant-card">` blocks?
   - Each card must have `data-category` set to one of: `weapon`, `tool`, `armor`, `ranged`
   - Each card must have **both** `data-en` and `data-ru hidden` text variants for: title, tags, description, slot line, table headers/cells, and notes
   - The `.card-sub` span (EN name shown in RU mode) must have `data-ru` attribute
-- [ ] **Enchantment stats** — do existing card tables match README values (levels, durations, chances, radii)?
-- [ ] **Incompatibilities** — do card notes match current README incompatibility rules?
-- [ ] **Villager trades table** (`#view-trades`) — are all enchantment levels present with correct tier and price from README?
+- [ ] **Enchantment stats** — do existing card tables match the reference values (levels, durations, chances, radii)?
+- [ ] **Incompatibilities** — do card notes match current reference incompatibility rules?
+- [ ] **Villager trades table** (`#view-trades`) — are all enchantment levels present with correct tier and price from the reference?
 - [ ] **Changelog** — does `#changelog-section` contain an entry for the latest version? Are new entries added at the top (inside `<details open>`)?
 - [ ] **Nav filter buttons** — if a new category was introduced, is a filter button present?
 
 ## Step 3 — Apply all changes
 
-Edit `wiki/index.html` directly. Follow these rules strictly:
+Work in a checkout of the `wiki` branch; `index.html` loads and updates the base HTML template at runtime. Check the rendered result rather than editing only a replacement literal. Follow these rules strictly:
 
 ### Enchantment card template
 Every new card must follow this structure exactly:

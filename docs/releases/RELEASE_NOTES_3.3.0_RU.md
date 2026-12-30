@@ -35,6 +35,6 @@
 - Fabric API >=0.92.7+1.20.1 · Cloth Config >=11.1.118 · Mod Menu >=7.2.2 (необязательно)
 - Регрессионный набор проверяет точный состав GameTest, упаковку JAR и
   инициализацию выделенного сервера. Границы проверок описаны в
-  [документации CI](gradle/verification/README.md).
+  [документации CI](../../gradle/verification/README.md).
 
-[История изменений](CHANGELOG.md) · [Зачарования](ENCHANTMENTS_RU.md) · [Конфигурация](CONFIGURATION_RU.md)
+[История изменений](../CHANGELOG.md) · [Зачарования](../ENCHANTMENTS_RU.md) · [Конфигурация](../CONFIGURATION_RU.md)

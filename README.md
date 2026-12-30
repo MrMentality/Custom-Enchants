@@ -1,24 +1,26 @@
 # Mentalitys | Custom Enchantments
 
-> [Русская версия](README_RU.md)
+> [Русская версия](docs/README_RU.md)
 
-[![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=3.2%2F1.20.1)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml)
+[![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=3.3%2F1.20.1)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml)
 
-Source version `3.3.0` · Minecraft `1.20.1` · Fabric · Java `17` · [Releases](https://github.com/MrMentality/Custom-Enchants/releases) · [Documentation](ENCHANTMENTS.md) · [Issues](https://github.com/MrMentality/Custom-Enchants/issues)
+Source version `3.3.0` · Minecraft `1.20.1` · Fabric · Java `17` · [Releases](https://github.com/MrMentality/Custom-Enchants/releases) · [Documentation](docs/ENCHANTMENTS.md) · [Issues](https://github.com/MrMentality/Custom-Enchants/issues)
 
 Minecraft 1.20.1 Fabric mod with 19 configurable gameplay enchantments.
 Gameplay is server-authoritative; Cloth Config is required, and optional Mod
 Menu opens the client configuration screen. Double Jump uses client/server
 communication, so install the same compatible mod build on both sides when playing
-on a dedicated server. See the [current enchantment reference](ENCHANTMENTS.md)
-and [release notes](RELEASE_NOTES_3.3.0.md) for the 3.3.0 changes.
+on a dedicated server. See the [current enchantment reference](docs/ENCHANTMENTS.md)
+and [release notes](docs/releases/RELEASE_NOTES_3.3.0.md) for the 3.3.0 changes.
 
 ## Contents
 
-- [Enchantment reference](ENCHANTMENTS.md)
-- [Configuration reference](CONFIGURATION.md)
-- [3.3.0 release notes](RELEASE_NOTES_3.3.0.md)
-- [Changelog](CHANGELOG_EN.md)
+- [Documentation index](docs/README.md)
+- [Source branches](docs/BRANCHES.md)
+- [Enchantment reference](docs/ENCHANTMENTS.md)
+- [Configuration reference](docs/CONFIGURATION.md)
+- [3.3.0 release notes](docs/releases/RELEASE_NOTES_3.3.0.md)
+- [Changelog](docs/CHANGELOG_EN.md)
 - [Source repository](https://github.com/MrMentality/Custom-Enchants)
 - [Issues](https://github.com/MrMentality/Custom-Enchants/issues)
 

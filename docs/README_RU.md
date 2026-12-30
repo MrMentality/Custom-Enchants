@@ -1,8 +1,8 @@
 # Mentalitys | Custom Enchantments
 
-> [English version](README.md)
+> [English version](../README.md)
 
-[![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=3.2%2F1.20.1)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml)
+[![CI](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml/badge.svg?branch=3.3%2F1.20.1)](https://github.com/MrMentality/Custom-Enchants/actions/workflows/ci.yml)
 
 Версия исходников `3.3.0` · Minecraft `1.20.1` · Fabric · Java `17` · [Релизы](https://github.com/MrMentality/Custom-Enchants/releases) · [Документация](ENCHANTMENTS_RU.md) · [Ошибки](https://github.com/MrMentality/Custom-Enchants/issues)
 
@@ -11,14 +11,16 @@
 Mod Menu открывает экран настройки клиента. Двойной прыжок использует обмен
 данными клиента и сервера, поэтому для игры на выделенном сервере установите
 одну и ту же совместимую сборку мода с обеих сторон. Актуальный
-[справочник зачарований](ENCHANTMENTS_RU.md) и [примечания к релизу](RELEASE_NOTES_3.3.0_RU.md)
+[справочник зачарований](ENCHANTMENTS_RU.md) и [примечания к релизу](releases/RELEASE_NOTES_3.3.0_RU.md)
 описывают изменения версии 3.3.0.
 
 ## Содержание
 
+- [Вся документация](README.md)
+- [Ветки исходников](BRANCHES.md)
 - [Справочник зачарований](ENCHANTMENTS_RU.md)
 - [Справочник конфигурации](CONFIGURATION_RU.md)
-- [Примечания к релизу 3.3.0](RELEASE_NOTES_3.3.0_RU.md)
+- [Примечания к релизу 3.3.0](releases/RELEASE_NOTES_3.3.0_RU.md)
 - [История изменений](CHANGELOG.md)
 - [Репозиторий исходников](https://github.com/MrMentality/Custom-Enchants)
 - [Ошибки и предложения](https://github.com/MrMentality/Custom-Enchants/issues)
@@ -34,7 +36,7 @@ Mod Menu открывает экран настройки клиента. Дво
 
 Полный список из 19 зачарований, предметы, уровни, конфликты, сделки
 библиотекарей, поля конфигурации и ограничения приведены в справочниках.
-Лицензия: [GPL-3.0-only](LICENSE).
+Лицензия: [GPL-3.0-only](../LICENSE).
 
 ## Установка
 
@@ -73,6 +75,6 @@ Mod Menu открывает экран настройки клиента. Дво
 ```
 
 Штатный результат сборки — `build/libs/custom-enchants-3.3.0.jar`.
-[Описание проверок](gradle/verification/README.md) объясняет, что именно они
+[Описание проверок](../gradle/verification/README.md) объясняет, что именно они
 подтверждают и какие ограничения остаются. Проверка инициализации выделенного
 сервера завершается на непринятой EULA и не заменяет игровой или сетевой тест.

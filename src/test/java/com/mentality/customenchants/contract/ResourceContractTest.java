@@ -70,7 +70,7 @@ class ResourceContractTest {
         }
         JsonObject en = readJson("src/main/resources/assets/custom-enchants/lang/en_us.json");
         JsonObject ru = readJson("src/main/resources/assets/custom-enchants/lang/ru_ru.json");
-        String currentGuide = read("ENCHANTMENTS_RU.md");
+        String currentGuide = read("docs/ENCHANTMENTS_RU.md");
         // Reviewed display labels are distinct from stable registry/config IDs. Keep all
         // item names, category names and the active bilingual guide in sync.
         List<String> reviewedNames = List.of(
@@ -107,7 +107,7 @@ class ResourceContractTest {
         }
         assertEquals(ENCHANTMENT_IDS, reviewedIds);
         assertFalse(read("README.md").toLowerCase().contains("steady footing"));
-        assertFalse(read("CHANGELOG_EN.md").toLowerCase().contains("steady footing"));
+        assertFalse(read("docs/CHANGELOG_EN.md").toLowerCase().contains("steady footing"));
     }
 
     @Test
@@ -171,7 +171,7 @@ class ResourceContractTest {
     @Test
     void configurationDocumentationNamesEveryPublicField() throws IOException {
         String source = read("src/main/java/com/mentality/customenchants/config/ModConfig.java");
-        String docs = read("CONFIGURATION.md") + read("CONFIGURATION_RU.md");
+        String docs = read("docs/CONFIGURATION.md") + read("docs/CONFIGURATION_RU.md");
         Set<String> fields = findAll(source, "public (?:boolean|int|float) ([a-zA-Z0-9]+) =");
         for (String field : fields) {
             String levelGroup = field.replaceFirst("L[123]$", "L1/L2/L3");

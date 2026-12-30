@@ -1,6 +1,6 @@
 # Enchantments
 
-This is the Minecraft 1.20.1 reference for [version 3.3.0](RELEASE_NOTES_3.3.0.md). Roman numerals are the supported levels;
+This is the Minecraft 1.20.1 reference for [version 3.3.0](releases/RELEASE_NOTES_3.3.0.md). Roman numerals are the supported levels;
 all enchantments are registered under the `custom-enchants` namespace.
 
 | Enchantment | Supported item(s) | Max | Current behavior |
@@ -46,7 +46,7 @@ Standalone Magnet retains the short, radius-limited pickup-ready fallback of
 ownership window (6,000 ticks). It is not a strict source-identity guarantee
 for already pickup-ready nearby items.
 This is not a guarantee of compatibility with arbitrary drop or protection mods.
-See [verification gates](gradle/verification/README.md) for coverage and limits.
+See [verification gates](../gradle/verification/README.md) for coverage and limits.
 
 ## Librarian trades
 

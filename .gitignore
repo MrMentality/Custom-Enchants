@@ -13,7 +13,22 @@ logs/
 .DS_Store
 Thumbs.db
 
-docs/
+# Keep local reports private; track only the public guide and release notes.
+/docs/*
+!/docs/ABOUT.md
+!/docs/BRANCHES.md
+!/docs/CHANGELOG.md
+!/docs/CHANGELOG_EN.md
+!/docs/CONFIGURATION.md
+!/docs/CONFIGURATION_RU.md
+!/docs/ENCHANTMENTS.md
+!/docs/ENCHANTMENTS_RU.md
+!/docs/README.md
+!/docs/README_RU.md
+!/docs/releases/
+/docs/releases/*
+!/docs/releases/README.md
+!/docs/releases/RELEASE_NOTES_*.md
 
 CLAUDE.md
 AGENTS.md

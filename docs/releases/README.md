@@ -1,0 +1,14 @@
+# Release notes / Описание версий
+
+Minecraft 1.20.1 · Fabric · Java 17
+
+| Version | Notes |
+| --- | --- |
+| 3.3.0 | [English](RELEASE_NOTES_3.3.0.md) · [Русский](RELEASE_NOTES_3.3.0_RU.md) |
+| 3.2.4 | [English](RELEASE_NOTES_3.2.4.md) · [Русский](RELEASE_NOTES_3.2.4_RU.md) |
+| 3.2.3 | [English](RELEASE_NOTES_3.2.3.md) · [Русский](RELEASE_NOTES_3.2.3_RU.md) |
+| 3.2.2 | [English](RELEASE_NOTES_3.2.2.md) · [Русский](RELEASE_NOTES_3.2.2_RU.md) |
+| 3.1.1 | [Minecraft 1.20.1](RELEASE_NOTES_3.1.1.md) |
+| 3.1.0 | [Minecraft 1.20.1](RELEASE_NOTES_3.1.0.md) |
+
+[Documentation index](../README.md) · [Downloads](https://github.com/MrMentality/Custom-Enchants/releases)
