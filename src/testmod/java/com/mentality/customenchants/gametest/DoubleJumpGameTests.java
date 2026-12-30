@@ -9,6 +9,7 @@ import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.SharedConstants;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
@@ -59,8 +60,8 @@ public final class DoubleJumpGameTests implements FabricGameTest {
             helper.assertTrue(motions(observers, player) > 0, "observer must receive actual velocity");
             helper.assertTrue(motions(fixture.connection.sent, player) == 0,
                     "jump alone must not emit a full owner velocity packet");
-            System.out.printf(Locale.ROOT, "CE_DJ_PACKETS mc=1.21.1 scenario=sprint90 approvals=%d ownerMotion=%d observerMotion=%d%n",
-                    approvals(fixture).size(), motions(fixture.connection.sent, player), motions(observers, player));
+            System.out.printf(Locale.ROOT, "CE_DJ_PACKETS mc=%s scenario=sprint90 approvals=%d ownerMotion=%d observerMotion=%d%n",
+                    SharedConstants.getCurrentVersion().getName(), approvals(fixture).size(), motions(fixture.connection.sent, player), motions(observers, player));
         }
 
         try (Fixture fixture = create(helper, false, false)) {
@@ -87,8 +88,8 @@ public final class DoubleJumpGameTests implements FabricGameTest {
             tracker.sendChanges();
             helper.assertTrue(motions(fixture.connection.sent, player) == 1,
                     "existing unrelated motion correction must still reach owner");
-            System.out.printf(Locale.ROOT,"CE_DJ_PACKETS mc=1.21.1 scenario=existing_damage approvals=%d ownerMotion=%d observerMotion=%d%n",
-                    approvals(fixture).size(), motions(fixture.connection.sent, player), motions(observers, player));
+            System.out.printf(Locale.ROOT,"CE_DJ_PACKETS mc=%s scenario=existing_damage approvals=%d ownerMotion=%d observerMotion=%d%n",
+                    SharedConstants.getCurrentVersion().getName(), approvals(fixture).size(), motions(fixture.connection.sent, player), motions(observers, player));
         }
         helper.succeed();
     }
@@ -175,6 +176,12 @@ public final class DoubleJumpGameTests implements FabricGameTest {
                             ServerPlayer player = sample.fixture.player;
                             Vec3 beforePos = player.position();
                             Vec3 beforeVelocity = player.getDeltaMovement();
+                            // Recheck the native swept volume on every real tick. A nearby
+                            // test structure changed during a previous launch; any collision
+                            // is a fixture failure, not a reason to weaken the physics oracle.
+                            helper.assertTrue(player.level().noCollision(player,
+                                            player.getBoundingBox().expandTowards(beforeVelocity)),
+                                    "trace fixture must remain collision-free before tick " + currentTick);
                             player.doTick();
                             sample.trace(currentTick);
                             Vec3 afterVelocity = player.getDeltaMovement();
@@ -212,8 +219,8 @@ public final class DoubleJumpGameTests implements FabricGameTest {
             Vec3 p = player.position().subtract(origin);
             Vec3 v = player.getDeltaMovement();
             System.out.printf(Locale.ROOT,
-                    "CE_DJ_TRACE mc=1.21.1 scenario=%s tick=%d serverTick=%d px=%.9f py=%.9f pz=%.9f vx=%.9f vy=%.9f vz=%.9f sprint=%s onGround=%s%n",
-                    scenario, tick, player.getServer().getTickCount(), p.x, p.y, p.z, v.x, v.y, v.z,
+                    "CE_DJ_TRACE mc=%s scenario=%s tick=%d serverTick=%d px=%.9f py=%.9f pz=%.9f vx=%.9f vy=%.9f vz=%.9f sprint=%s onGround=%s%n",
+                    SharedConstants.getCurrentVersion().getName(), scenario, tick, player.getServer().getTickCount(), p.x, p.y, p.z, v.x, v.y, v.z,
                     player.isSprinting(), player.onGround());
         }
     }

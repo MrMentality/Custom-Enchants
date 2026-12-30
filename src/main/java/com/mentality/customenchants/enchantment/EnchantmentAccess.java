@@ -2,7 +2,7 @@ package com.mentality.customenchants.enchantment;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.Registries;
+import com.mentality.customenchants.compat.NativeApi;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -45,6 +45,6 @@ public final class EnchantmentAccess {
         if (key == null || access == null) {
             return Optional.empty();
         }
-        return access.registryOrThrow(Registries.ENCHANTMENT).getHolder(key);
+        return NativeApi.resolveEnchantment(access, key);
     }
 }

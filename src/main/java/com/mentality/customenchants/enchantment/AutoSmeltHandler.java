@@ -1,6 +1,7 @@
 package com.mentality.customenchants.enchantment;
 
 import com.mentality.customenchants.config.ModConfig;
+import com.mentality.customenchants.compat.NativeApi;
 import com.mentality.customenchants.util.AutoSmeltBreakContext;
 import com.mentality.customenchants.util.AutoSmeltDropTransformer;
 import net.minecraft.core.BlockPos;
@@ -56,7 +57,7 @@ public final class AutoSmeltHandler {
 
     private static ItemStack resolveSmelting(ServerLevel level, ItemStack input) {
         SingleRecipeInput recipeInput = new SingleRecipeInput(input.copy());
-        Optional<RecipeHolder<SmeltingRecipe>> recipe = level.getRecipeManager()
+        Optional<RecipeHolder<SmeltingRecipe>> recipe = NativeApi.recipeManager(level)
                 .getRecipeFor(RecipeType.SMELTING, recipeInput, level);
         return recipe.map(holder -> holder.value().assemble(recipeInput, level.registryAccess()))
                 .orElse(ItemStack.EMPTY);

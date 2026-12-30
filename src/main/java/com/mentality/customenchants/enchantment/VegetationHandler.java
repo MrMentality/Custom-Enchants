@@ -1,6 +1,7 @@
 package com.mentality.customenchants.enchantment;
 
 import com.mentality.customenchants.config.ModConfig;
+import com.mentality.customenchants.compat.NativeApi;
 import com.mentality.customenchants.state.VegetationStateStore;
 import com.mentality.customenchants.state.WorldPositionKey;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -68,7 +69,7 @@ public class VegetationHandler {
                 // Replant on next server tick to ensure block break is fully processed
                 BlockState finalSeedState = seedState;
                 BlockPos immutablePos = pos.immutable();
-                serverLevel.getServer().tell(new TickTask(
+                NativeApi.scheduleTickTask(serverLevel.getServer(), new TickTask(
                 serverLevel.getServer().getTickCount() + 1, () -> {
                     if (serverLevel.getServer().getLevel(serverLevel.dimension()) == serverLevel
                             && serverLevel.getChunkSource().hasChunk(

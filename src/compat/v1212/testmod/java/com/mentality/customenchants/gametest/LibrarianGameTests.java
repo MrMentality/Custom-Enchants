@@ -1,0 +1,220 @@
+package com.mentality.customenchants.gametest;
+
+import com.mentality.customenchants.enchantment.ModEnchantments;
+import com.mentality.customenchants.trade.LibrarianEnchantTrade;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
+
+import java.util.Objects;
+import java.util.Optional;
+
+public final class LibrarianGameTests implements FabricGameTest {
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void librarianUsesVanillaTradeSlots(GameTestHelper helper) {
+        // Exact vanilla 1.21.1 ordinary-world factory array sizes. A fifth/additional
+        // book factory must not sneak into any tier. Newly generated novice offers
+        // select two factories without replacement, so at most one book is possible.
+        var tiers = VillagerTrades.TRADES.get(VillagerProfession.LIBRARIAN);
+        int[] counts = {3, 3, 3, 4, 1};
+        for (int tier = 1; tier <= counts.length; tier++) {
+            helper.assertTrue(tiers.get(tier).length == counts[tier - 1],
+                    "Unexpected ordinary librarian factory count at tier " + tier);
+        }
+        for (int seed = 0; seed < 32; seed++) {
+            Villager villager = villager(helper, VillagerProfession.LIBRARIAN, 1);
+            villager.getRandom().setSeed(seed);
+            var offers = villager.getOffers();
+            helper.assertTrue(offers.size() == 2, "Novice must select exactly two standard slots");
+            helper.assertTrue(offers.stream().filter(o -> o.getResult().is(Items.ENCHANTED_BOOK)).count() <= 1,
+                    "Novice has duplicate enchanted-book slots");
+            villager.discard();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void librarianRepricesAllChosenCustomBooksWithoutReroll(GameTestHelper helper) {
+        // Enumerate each selectable holder and each legal level in the real standard factory
+        // at every tier which offers it. Script every random draw, including vanilla's price
+        // draw, so this is deterministic and any extra/changed draw fails rather than rerolls.
+        var registry = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var tag = registry.getOrThrow(EnchantmentTags.TRADEABLE);
+        var tiers = VillagerTrades.TRADES.get(VillagerProfession.LIBRARIAN);
+        int[] vanillaXpByTier = {1, 5, 10, 15};
+        Villager librarian = villager(helper, VillagerProfession.LIBRARIAN, 1);
+        for (int tier = 1; tier <= 4; tier++) {
+            librarian.setVillagerData(librarian.getVillagerData().setLevel(tier));
+            var factory = tiers.get(tier)[1];
+            int customCount = 0;
+            int otherCount = 0;
+            for (int index = 0; index < tag.size(); index++) {
+                Holder<Enchantment> holder = tag.get(index);
+                int min = holder.value().getMinLevel();
+                int max = holder.value().getMaxLevel();
+                for (int level = min; level <= max; level++) {
+                    var random = new BookRoll(tag.size(), index, min, max, level);
+                    MerchantOffer offer = factory.getOffer(librarian, random);
+                    random.verifyConsumed();
+                    assertBook(helper, offer, holder, level);
+                    LibrarianEnchantTrade definition = null;
+                    for (LibrarianEnchantTrade candidate : LibrarianEnchantTrade.all()) {
+                        if (holder.is(candidate.enchantment()) && level == candidate.bookLevel()) {
+                            definition = candidate;
+                            break;
+                        }
+                    }
+                    if (definition != null) {
+                        customCount++;
+                        assertEconomy(helper, offer, definition.emeralds(), definition.maxUses(),
+                                definition.villagerXp(), definition.priceMultiplier());
+                    } else {
+                        otherCount++;
+                        assertEconomy(helper, offer, vanillaPrice(holder, level), 12,
+                                vanillaXpByTier[tier - 1], 0.2f);
+                        helper.assertTrue(LibrarianEnchantTrade.repriceSelectedBook(offer) == offer,
+                                "An ordinary or unknown book must keep exactly the original offer instance");
+                    }
+                }
+            }
+            helper.assertTrue(customCount == 44, "Not all 44 canonical custom books available at tier " + tier);
+            helper.assertTrue(otherCount > 0, "The original non-custom pool must remain available");
+        }
+        librarian.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void librarianBookRepriceIsScopedAndUnknownBookIsUntouched(GameTestHelper helper) {
+        var registry = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var tag = registry.getOrThrow(EnchantmentTags.TRADEABLE);
+        int index = -1;
+        for (int i = 0; i < tag.size(); i++) {
+            if (tag.get(i).is(ModEnchantments.AUTO_SMELT)) {
+                index = i;
+                break;
+            }
+        }
+        helper.assertTrue(index >= 0, "Auto Smelt must be in the tradeable tag");
+        Holder<Enchantment> holder = tag.get(index);
+        var factory = VillagerTrades.TRADES.get(VillagerProfession.LIBRARIAN).get(1)[1];
+        Villager farmer = villager(helper, VillagerProfession.FARMER, 1);
+        var random = new BookRoll(tag.size(), index, 1, 1, 1);
+        MerchantOffer untouched = factory.getOffer(farmer, random);
+        random.verifyConsumed();
+        assertBook(helper, untouched, holder, 1);
+        assertEconomy(helper, untouched, vanillaPrice(holder, 1), 12, 1, 0.2f);
+        farmer.discard();
+
+        // Missing canonical levels in datapack-modified results fail open to the
+        // original vanilla offer; unrelated item factories are not touched.
+        MerchantOffer unknownLevel = new MerchantOffer(new ItemCost(Items.EMERALD, 9),
+                Optional.of(new ItemCost(Items.BOOK, 1)),
+                EnchantmentHelper.createBook(new EnchantmentInstance(holder, 2)), 12, 1, 0.2f);
+        MerchantOffer ordinaryBook = new MerchantOffer(new ItemCost(Items.EMERALD, 4),
+                Optional.empty(), new ItemStack(Items.BOOK), 12, 1, 0.2f);
+        helper.assertTrue(LibrarianEnchantTrade.repriceSelectedBook(unknownLevel) == unknownLevel,
+                "Missing price definition must preserve original offer");
+        helper.assertTrue(LibrarianEnchantTrade.repriceSelectedBook(ordinaryBook) == ordinaryBook,
+                "Non-enchanted book must preserve original offer");
+        helper.assertTrue(LibrarianEnchantTrade.repriceSelectedBook(null) == null,
+                "Missing offer must stay absent");
+        ItemStack customBook = EnchantmentHelper.createBook(new EnchantmentInstance(holder, 1));
+        MerchantOffer nonstandardCost = new MerchantOffer(new ItemCost(Items.DIAMOND, 1),
+                Optional.of(new ItemCost(Items.BOOK)), customBook, 12, 1, 0.2f);
+        MerchantOffer alreadyUsed = new MerchantOffer(new ItemCost(Items.EMERALD, 9),
+                Optional.of(new ItemCost(Items.BOOK)), customBook, 12, 1, 0.2f);
+        alreadyUsed.increaseUses();
+        MerchantOffer noBookInput = new MerchantOffer(new ItemCost(Items.EMERALD, 9),
+                Optional.empty(), customBook, 12, 1, 0.2f);
+        helper.assertTrue(LibrarianEnchantTrade.repriceSelectedBook(nonstandardCost) == nonstandardCost,
+                "Other mods' different cost shapes must be preserved");
+        helper.assertTrue(LibrarianEnchantTrade.repriceSelectedBook(alreadyUsed) == alreadyUsed,
+                "Already-used offer state must not be reset");
+        helper.assertTrue(LibrarianEnchantTrade.repriceSelectedBook(noBookInput) == noBookInput,
+                "Other mods' different second inputs must be preserved");
+        helper.succeed();
+    }
+
+    private static Villager villager(GameTestHelper helper, VillagerProfession profession, int tier) {
+        // Real server-level villager without adding a permanent entity to the world.
+        Villager villager = Objects.requireNonNull(EntityType.VILLAGER.create(helper.getLevel(), EntitySpawnReason.TRIGGERED));
+        villager.setVillagerData(villager.getVillagerData().setProfession(profession).setLevel(tier));
+        return villager;
+    }
+
+    private static int vanillaPrice(Holder<Enchantment> holder, int level) {
+        int base = 2 + 3 * level; // forced zero in vanilla's bounded random price roll
+        return Math.min(64, holder.is(EnchantmentTags.DOUBLE_TRADE_PRICE) ? base * 2 : base);
+    }
+
+    private static void assertBook(GameTestHelper helper, MerchantOffer offer, Holder<Enchantment> holder, int level) {
+        helper.assertTrue(offer != null && offer.getResult().is(Items.ENCHANTED_BOOK),
+                "Factory must return one enchanted book");
+        ItemEnchantments stored = offer.getResult().get(DataComponents.STORED_ENCHANTMENTS);
+        helper.assertTrue(offer.getResult().getCount() == 1 && stored != null && stored.size() == 1
+                        && stored.getLevel(holder) == level,
+                "Vanilla's chosen enchantment and level must be preserved");
+        helper.assertTrue(offer.getCostB().is(Items.BOOK) && offer.getCostB().getCount() == 1,
+                "Enchanted book must require one ordinary book");
+    }
+
+    private static void assertEconomy(GameTestHelper helper, MerchantOffer offer, int price, int maxUses,
+                                      int xp, float priceMultiplier) {
+        helper.assertTrue(offer.getBaseCostA().is(Items.EMERALD) && offer.getBaseCostA().getCount() == price
+                        && offer.getMaxUses() == maxUses && offer.getXp() == xp
+                        && offer.getPriceMultiplier() == priceMultiplier && offer.getUses() == 0
+                        && offer.getDemand() == 0,
+                "Mismatch in freshly generated trade economy");
+    }
+
+    private static final class BookRoll extends LegacyRandomSource {
+        private final int[] bounds;
+        private final int[] values;
+        private int consumed;
+
+        BookRoll(int tagSize, int index, int min, int max, int level) {
+            super(0);
+            if (max == min) {
+                bounds = new int[] {tagSize, 5 + level * 10};
+                values = new int[] {index, 0};
+            } else {
+                bounds = new int[] {tagSize, max - min + 1, 5 + level * 10};
+                values = new int[] {index, level - min, 0};
+            }
+        }
+
+        @Override
+        public int nextInt(int bound) {
+            if (consumed >= bounds.length || bound != bounds[consumed]) {
+                throw new AssertionError("Unexpected vanilla book factory random draw: " + bound
+                        + " at index " + consumed);
+            }
+            return values[consumed++];
+        }
+
+        void verifyConsumed() {
+            if (consumed != bounds.length) {
+                throw new AssertionError("Missing vanilla book factory random draw");
+            }
+        }
+    }
+}

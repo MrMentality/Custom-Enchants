@@ -271,11 +271,15 @@ public final class LumberjackMagnetGameTests implements FabricGameTest {
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)
     public void exhaustedAxeStopsSecondaryFellingAndPreservesSupports(GameTestHelper helper) {
         ServerLevel level=helper.getLevel();
-        BlockPos first=helper.absolutePos(new BlockPos(3,40,3));
+        // GameTest structures occupy adjacent horizontal plots; tall-tree overflow
+        // from another fixture can cross a plot boundary. Use separate high bands
+        // for the two durability cases, above every ordinary tree fixture.
         for(int remaining : new int[]{3,1}){
-            BlockPos base=first.east((3-remaining)*8);
+            BlockPos base=helper.absolutePos(new BlockPos(3,remaining==3?80:104,3));
             List<BlockPos> logs=tree(level,base,6);
             AABB box=new AABB(base).inflate(4,0,4).expandTowards(0,9,0);
+            helper.assertTrue(total(level,box,Items.OAK_LOG)==0,
+                    "exhaustion fixture must not contain preexisting oak drops");
             try(Fixture fixture=create(helper,base.west(2))){
                 ServerPlayer player=fixture.player;
                 ItemStack axe=axe(helper,3,true);

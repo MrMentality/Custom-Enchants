@@ -3,10 +3,10 @@ name: CI
 on:
   push:
     branches:
-      - "3.3/1.21.1"
+      - "mc/1.21"
   pull_request:
     branches:
-      - "3.3/1.21.1"
+      - "mc/1.21"
   workflow_dispatch:
 
 permissions:
@@ -18,10 +18,28 @@ concurrency:
 
 jobs:
   validate:
-    name: validate
+    name: validate (${{ matrix.mc }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: "1.21", java: "21" }
+          - { mc: "1.21.1", java: "21" }
+          - { mc: "1.21.2", java: "21" }
+          - { mc: "1.21.3", java: "21" }
+          - { mc: "1.21.4", java: "21" }
+          - { mc: "1.21.5", java: "21" }
+          - { mc: "1.21.6", java: "21" }
+          - { mc: "1.21.7", java: "21" }
+          - { mc: "1.21.8", java: "21" }
+          - { mc: "1.21.9", java: "21" }
+          - { mc: "1.21.10", java: "21" }
+          - { mc: "1.21.11", java: "21" }
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
+      MC_TARGET: ${{ matrix.mc }}
+      MC_JAVA: ${{ matrix.java }}
       GRADLE_OPTS: >-
         -Dorg.gradle.internal.http.connectionTimeout=60000
         -Dorg.gradle.internal.http.socketTimeout=180000
@@ -31,11 +49,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Java 21
+      - name: Set up Java ${{ matrix.java }}
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: ${{ matrix.java }}
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -47,7 +65,7 @@ jobs:
           for attempt in $(seq 1 "$attempts"); do
             echo "Dependency resolution attempt ${attempt}/${attempts}"
 
-            if ./gradlew \
+            if ./gradlew -PmcTarget="$MC_TARGET" --project-cache-dir ".gradle/targets/$MC_TARGET" \
               --no-daemon \
               --console=plain \
               dependencies \
@@ -74,39 +92,38 @@ jobs:
           ./gradlew --version
 
       - name: Unit and contract tests
-        run: ./gradlew --no-daemon --console=plain clean test --stacktrace
+        run: ./gradlew -PmcTarget="$MC_TARGET" --project-cache-dir ".gradle/targets/$MC_TARGET" --no-daemon --console=plain clean test --stacktrace
 
       - name: Gradle check
-        run: ./gradlew --no-daemon --console=plain check --stacktrace --warning-mode all
+        run: ./gradlew -PmcTarget="$MC_TARGET" --project-cache-dir ".gradle/targets/$MC_TARGET" --no-daemon --console=plain check --stacktrace --warning-mode all
 
       - name: Gradle build
-        run: ./gradlew --no-daemon --console=plain build --stacktrace --warning-mode all
+        run: ./gradlew -PmcTarget="$MC_TARGET" --project-cache-dir ".gradle/targets/$MC_TARGET" --no-daemon --console=plain build --stacktrace --warning-mode all
 
       - name: Verify release JAR
-        run: ./gradlew --no-daemon --console=plain verifyReleaseJar --stacktrace
+        run: ./gradlew -PmcTarget="$MC_TARGET" --project-cache-dir ".gradle/targets/$MC_TARGET" --no-daemon --console=plain verifyReleaseJar --stacktrace
 
       - name: Run official Fabric GameTest
-        run: ./gradlew --no-daemon --console=plain gameTest --stacktrace
+        run: ./gradlew -PmcTarget="$MC_TARGET" --project-cache-dir ".gradle/targets/$MC_TARGET" --no-daemon --console=plain gameTest --stacktrace
 
       - name: Run dedicated initialization smoke (EULA gate only)
-        run: ./gradlew --no-daemon --console=plain dedicatedServerSmoke --stacktrace
+        run: ./gradlew -PmcTarget="$MC_TARGET" --project-cache-dir ".gradle/targets/$MC_TARGET" --no-daemon --console=plain dedicatedServerSmoke --stacktrace
 
       - name: List release artifacts and hashes
         run: |
-          find build/libs -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
-          sha256sum build/libs/*.jar
+          find "build/$MC_TARGET/libs" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
+          sha256sum "build/$MC_TARGET/libs/"*.jar
 
       - name: Resolve release artifact metadata
         id: release_meta
         shell: bash
         run: |
           mod_version="$(sed -n 's/^mod_version=//p' gradle.properties)"
-          archive_suffix="$(sed -n 's/^archive_minecraft_suffix=//p' gradle.properties)"
-          release_jar="build/libs/custom-enchants-${mod_version}-${archive_suffix}.jar"
-          artifact_name="custom-enchants-${mod_version}-${archive_suffix}-java21"
+          suffix="-mc$MC_TARGET"
+          release_jar="build/$MC_TARGET/libs/custom-enchants-${mod_version}${suffix}.jar"
+          artifact_name="custom-enchants-${mod_version}-mc${MC_TARGET}-java${MC_JAVA}"
 
           test -n "$mod_version"
-          test -n "$archive_suffix"
           test -f "$release_jar"
 
           echo "jar=$release_jar" >> "$GITHUB_OUTPUT"
@@ -124,11 +141,11 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v7
         with:
-          name: validation-evidence
+          name: validation-evidence-mc${{ matrix.mc }}
           path: |
-            build/test-results/test/TEST-*.xml
-            build/reports/gametest/results.xml
-            build/dedicated-server-smoke/logs/latest.log
+            build/${{ matrix.mc }}/test-results/test/TEST-*.xml
+            build/${{ matrix.mc }}/reports/gametest/results.xml
+            build/${{ matrix.mc }}/dedicated-server-smoke/logs/latest.log
           if-no-files-found: error
           retention-days: 14
 
@@ -136,13 +153,13 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: ci-diagnostics
+          name: ci-diagnostics-mc${{ matrix.mc }}
           path: |
-            build/reports/tests/**
-            build/test-results/**
-            build/reports/gametest/**
-            build/gametest/logs/latest.log
-            build/gametest/crash-reports/*.txt
-            build/dedicated-server-smoke/logs/latest.log
-            build/dedicated-server-smoke/crash-reports/*.txt
+            build/${{ matrix.mc }}/reports/tests/**
+            build/${{ matrix.mc }}/test-results/**
+            build/${{ matrix.mc }}/reports/gametest/**
+            build/${{ matrix.mc }}/gametest/logs/latest.log
+            build/${{ matrix.mc }}/gametest/crash-reports/*.txt
+            build/${{ matrix.mc }}/dedicated-server-smoke/logs/latest.log
+            build/${{ matrix.mc }}/dedicated-server-smoke/crash-reports/*.txt
           if-no-files-found: ignore

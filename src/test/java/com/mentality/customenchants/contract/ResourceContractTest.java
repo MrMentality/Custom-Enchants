@@ -46,7 +46,7 @@ class ResourceContractTest {
         assertEquals(1, metadata.getAsJsonArray("authors").size());
         assertEquals("MrMentality", metadata.getAsJsonArray("authors").get(0).getAsString());
         assertEquals("GPL-3.0-only", metadata.get("license").getAsString());
-        assertEquals("~1.21.1", metadata.getAsJsonObject("depends").get("minecraft").getAsString());
+        assertEquals("1.21.1", metadata.getAsJsonObject("depends").get("minecraft").getAsString());
         assertEquals(">=21", metadata.getAsJsonObject("depends").get("java").getAsString());
         assertEquals(">=0.116.15+1.21.1", metadata.getAsJsonObject("depends").get("fabric-api").getAsString());
         assertFalse(metadata.getAsJsonObject("depends").get("fabric-api").getAsString().equals("*"));

@@ -157,11 +157,63 @@ REQUIRED = {
 }
 
 
+FAMILY_121 = {"1.21", "1.21.1", "1.21.2", "1.21.3", "1.21.4", "1.21.5", "1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11"}
+REQUIRED_121_DATA = {
+    'data/custom-enchants/enchantment/auto_smelt.json',
+    'data/custom-enchants/enchantment/double_jump.json',
+    'data/custom-enchants/enchantment/drill.json',
+    'data/custom-enchants/enchantment/feedback.json',
+    'data/custom-enchants/enchantment/glow_strike.json',
+    'data/custom-enchants/enchantment/guardians_grace.json',
+    'data/custom-enchants/enchantment/kinetic_discharge.json',
+    'data/custom-enchants/enchantment/lumberjack.json',
+    'data/custom-enchants/enchantment/magnet.json',
+    'data/custom-enchants/enchantment/poison_blade.json',
+    'data/custom-enchants/enchantment/rebound.json',
+    'data/custom-enchants/enchantment/sculk_bloom.json',
+    'data/custom-enchants/enchantment/second_wind.json',
+    'data/custom-enchants/enchantment/shadow_blade.json',
+    'data/custom-enchants/enchantment/sky_rage.json',
+    'data/custom-enchants/enchantment/tether_master.json',
+    'data/custom-enchants/enchantment/vegetation.json',
+    'data/custom-enchants/enchantment/vulnerability.json',
+    'data/custom-enchants/enchantment/xp_syphon.json',
+    'data/custom-enchants/tags/enchantment/exclusive_set/shield.json',
+    'data/custom-enchants/tags/item/enchantable/axe.json',
+    'data/custom-enchants/tags/item/enchantable/bow_and_crossbow.json',
+    'data/custom-enchants/tags/item/enchantable/elytra.json',
+    'data/custom-enchants/tags/item/enchantable/hoe.json',
+    'data/custom-enchants/tags/item/enchantable/pickaxe.json',
+    'data/custom-enchants/tags/item/enchantable/shield.json',
+    'data/custom-enchants/tags/item/enchantable/sword_or_trident.json',
+    'data/minecraft/tags/enchantment/non_treasure.json',
+    'data/minecraft/tags/enchantment/on_random_loot.json',
+    'data/minecraft/tags/enchantment/tradeable.json',
+}
+
+
+# 1.21.11 removes the old enchantable/sword tag. Preserve the accepted standalone
+# definitions by changing only these four sword selectors, not enchantment eligibility generally.
+SWORD_FIELDS_12111 = {
+    'data/custom-enchants/enchantment/glow_strike.json': 'primary_items',
+    'data/custom-enchants/enchantment/poison_blade.json': 'primary_items',
+    'data/custom-enchants/enchantment/sculk_bloom.json': 'supported_items',
+    'data/custom-enchants/enchantment/xp_syphon.json': 'supported_items',
+}
+
+
+def expected_sword_selector(mc):
+    return '#minecraft:swords' if mc == '1.21.11' else '#minecraft:enchantable/sword'
+
+
 def verify_release(jar, properties, license_path):
     props = gradle_properties(properties)
     mc = props["minecraft_version"]
-    require(mc in {"1.20.1", "1.21.1", "1.21.11"}, f"Unsupported verification baseline: Minecraft {mc}")
-    java = 17 if mc == "1.20.1" else 21
+    require(mc in (FAMILY_121 | {"1.20.1"}), f"Unsupported verification baseline: Minecraft {mc}")
+    java = 17 if mc in {"1.20.1", "1.20.2", "1.20.3", "1.20.4"} else 21
+    require(props.get("java_version", str(java)) == str(java), "Unexpected Java requirement")
+    expected_mc_requirement = mc if mc in FAMILY_121 else "~" + mc
+    require(props.get("minecraft_requirement", expected_mc_requirement) == expected_mc_requirement, "Unexpected Minecraft requirement")
     expected_version = props["mod_version"]
     suffix = f'-{props["archive_minecraft_suffix"]}' if "archive_minecraft_suffix" in props else ""
     if mc == "1.20.1":
@@ -186,9 +238,16 @@ def verify_release(jar, properties, license_path):
                          or name.startswith("data/custom-enchants-testmod/")),
                     f"Forbidden source/test/runtime entry: {entry.filename}")
         files = {entry.filename for entry in infos if not entry.is_dir()}
-        missing = REQUIRED - files
+        missing = (REQUIRED | (REQUIRED_121_DATA if mc in FAMILY_121 else set())) - files
         require(not missing, f"Release JAR missing entries: {sorted(missing)}")
         require(archive.testzip() is None, "Release JAR has a corrupt ZIP entry")
+        if mc in FAMILY_121:
+            for name in sorted(REQUIRED_121_DATA):
+                data = read_json(archive, name)
+                require(isinstance(data, dict), f"Invalid data-driven registry resource: {name}")
+                if name in SWORD_FIELDS_12111:
+                    require(data.get(SWORD_FIELDS_12111[name]) == expected_sword_selector(mc),
+                            f"Wrong target sword selector: {name} for Minecraft {mc}")
         require(archive.read("LICENSE_custom-enchants") == license_path.read_bytes(),
                 "Packaged LICENSE differs from the checked-out LICENSE")
         mod = read_json(archive, "fabric.mod.json")
@@ -200,7 +259,7 @@ def verify_release(jar, properties, license_path):
             "icon": "assets/custom-enchants/icon.png", "entrypoints": ENTRYPOINTS,
             "mixins": MIXINS,
             "depends": {
-                "minecraft": "~" + mc, "java": ">=" + str(java),
+                "minecraft": expected_mc_requirement, "java": ">=" + str(java),
                 "fabricloader": ">=" + props["loader_version"],
                 "fabric-api": ">=" + props["fabric_api_version"],
                 "cloth-config": ">=" + props["cloth_config_version"],
@@ -212,17 +271,24 @@ def verify_release(jar, properties, license_path):
             require(mod.get(key) == value, f"Release JAR metadata mismatch: {key}; expected {value!r}, got {mod.get(key)!r}")
         require(isinstance(mod.get("description"), str) and mc in mod["description"], "Wrong release description")
 
+        for name in ("custom-enchants.mixins.json", "custom-enchants.client.mixins.json"):
+            config = read_json(archive, name)
+            require(isinstance(config, dict) and config.get("compatibilityLevel") == f"JAVA_{java}", f"Wrong mixin Java compatibility level: {name}")
+
         for side, classes in ENTRYPOINTS.items():
             for cls in classes:
                 entry = cls.replace(".", "/") + ".class"
                 require(entry in files, f"Missing {side} entrypoint class: {entry}")
-                # Java class header: magic, minor, major. Ensure production entrypoint
-                # really targets the exact Java version declared by this build.
-                with archive.open(entry) as stream:
-                    header = stream.read(8)
-                require(len(header) == 8 and header[:4] == b"\xca\xfe\xba\xbe"
-                        and int.from_bytes(header[6:8], "big") == java + 44,
-                        f"Invalid entrypoint class header or Java class version: {entry}")
+        # Every own production class (not only the entrypoints) must target the
+        # selected Java release. A mixed Java 17/21 artifact is invalid.
+        for entry in sorted(files):
+            if not entry.startswith("com/mentality/customenchants/") or not entry.endswith(".class"):
+                continue
+            with archive.open(entry) as stream:
+                header = stream.read(8)
+            require(len(header) == 8 and header[:4] == b"\xca\xfe\xba\xbe"
+                    and int.from_bytes(header[6:8], "big") == java + 44,
+                    f"Invalid production class header or Java class version: {entry}")
 
     print(f"Release JAR verified: {jar.name}; Minecraft {mc}, Java {java}, version {expected_version}; metadata and packaging")
 

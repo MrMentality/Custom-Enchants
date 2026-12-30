@@ -1,13 +1,13 @@
 package com.mentality.customenchants.mixin;
 
 import com.mentality.customenchants.config.ModConfig;
+import com.mentality.customenchants.compat.NativeApi;
 import com.mentality.customenchants.enchantment.SkyRageEnchantment;
 import com.mentality.customenchants.projectile.ProjectileEnchantmentContext;
 import com.mentality.customenchants.projectile.ProjectileEnchantmentContextHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -69,7 +69,7 @@ public abstract class SkyRageMixin {
         // Update cooldown and spawn lightning
         SkyRageEnchantment.lastLightningTime.put(playerUUID, currentTime);
 
-        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(serverLevel);
+        LightningBolt bolt = NativeApi.createLightning(serverLevel);
         if (bolt == null) return;
         bolt.moveTo(pos.x, pos.y, pos.z);
         serverLevel.addFreshEntity(bolt);

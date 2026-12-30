@@ -6,7 +6,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.EnchantedBookItem;
+import com.mentality.customenchants.compat.NativeApi;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -34,7 +34,7 @@ public record LibrarianEnchantTrade(ResourceKey<Enchantment> enchantment, int bo
         if (holder.isEmpty()) {
             return null;
         }
-        ItemStack book = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(holder.get(), bookLevel));
+        ItemStack book = NativeApi.createBook(new EnchantmentInstance(holder.get(), bookLevel));
         return createOffer(book);
     }
 

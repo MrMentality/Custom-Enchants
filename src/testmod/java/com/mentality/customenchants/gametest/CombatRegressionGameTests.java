@@ -25,8 +25,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Pig;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.effect.MobEffects;
@@ -37,7 +35,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.lang.reflect.Method;
@@ -113,7 +110,7 @@ public final class CombatRegressionGameTests implements FabricGameTest {
         caught.setPos(origin.add(4,0,0));
         Vec3 initial = new Vec3(0.20,0.10,0.30);
         caught.setDeltaMovement(initial);
-        HookProbe valid = new HookProbe(owner, level);
+        FishingHookFixture valid = new FishingHookFixture(owner, level, rod);
         valid.setPos(caught.position());
         valid.catchEntity(caught);
         int wear = valid.retrieve(rod);
@@ -122,7 +119,7 @@ public final class CombatRegressionGameTests implements FabricGameTest {
         helper.assertTrue(wear == 5 && caught.getDeltaMovement().distanceToSqr(expected) < 1e-10,
                 "valid retrieval must preserve native + historical bonus motion, actual="+caught.getDeltaMovement());
         caught.setDeltaMovement(initial);
-        HookProbe invalid = new HookProbe(owner, level);
+        FishingHookFixture invalid = new FishingHookFixture(owner, level, rod);
         invalid.setPos(caught.position());
         invalid.catchEntity(caught);
         owner.setPos(origin.add(40,0,0));
@@ -130,11 +127,6 @@ public final class CombatRegressionGameTests implements FabricGameTest {
         helper.assertTrue(caught.getDeltaMovement().equals(initial),
                 "rejected native retrieval must not change caught entity velocity");
         helper.succeed();
-    }
-
-    private static final class HookProbe extends FishingHook {
-        HookProbe(Player owner, ServerLevel level) { super(owner, level, 0, 0); }
-        void catchEntity(Entity target) { super.onHitEntity(new EntityHitResult(target)); }
     }
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 100)

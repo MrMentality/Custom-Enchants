@@ -1,6 +1,7 @@
 package com.mentality.customenchants.shadowblade;
 
 import com.mentality.customenchants.CustomEnchantsMod;
+import com.mentality.customenchants.compat.NativeApi;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -11,7 +12,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 
-import java.util.Set;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -77,7 +77,7 @@ public final class SafeTeleportService {
             double dz = target.getZ() - candidate.z();
             float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
             try {
-                attacker.teleportTo(level, candidate.x(), candidate.y(), candidate.z(), Set.of(), yaw,
+                NativeApi.teleport(attacker, level, candidate.x(), candidate.y(), candidate.z(), yaw,
                         attacker.getXRot());
             } catch (RuntimeException exception) {
                 debug("teleport API rejected candidate={} reason={} exception={}", candidate, exception.getClass().getSimpleName());
@@ -99,7 +99,7 @@ public final class SafeTeleportService {
 
     private static FailureReason safetyReason(ServerLevel level, ServerPlayer attacker, LivingEntity target,
                                               ShadowBladeTeleportPlanner.Candidate candidate, AABB box) {
-        if (!candidate.isFinite() || box.minY < level.getMinBuildHeight() || box.maxY > level.getMaxBuildHeight()) {
+        if (!candidate.isFinite() || box.minY < NativeApi.minBuildHeight(level) || box.maxY > NativeApi.maxBuildHeightExclusive(level)) {
             return FailureReason.INVALID_ENTITY;
         }
         if (!level.getWorldBorder().isWithinBounds(box)) return FailureReason.WORLD_BORDER;
