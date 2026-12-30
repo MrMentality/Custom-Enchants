@@ -6,7 +6,6 @@ import com.mentality.customenchants.projectile.ProjectileEnchantmentContext;
 import com.mentality.customenchants.projectile.ProjectileEnchantmentContextHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
@@ -28,30 +27,27 @@ public abstract class SkyRageMixin {
     @Inject(method = "onHitEntity", at = @At("RETURN"))
     private void onSkyRageHitEntity(EntityHitResult result, CallbackInfo ci) {
         AbstractArrow self = (AbstractArrow) (Object) this;
-        trySpawnLightning(self, result.getLocation());
+        trySpawnLightning(self, result.getLocation(), BlockPos.containing(result.getLocation()));
     }
 
     @Inject(method = "onHitBlock", at = @At("RETURN"))
     private void onSkyRageHitBlock(BlockHitResult result, CallbackInfo ci) {
         AbstractArrow self = (AbstractArrow) (Object) this;
-        // Use exact hit location on the block face — ensures isRainingAt check
-        // works correctly (block bottom-center would be inside solid block and fail).
-        trySpawnLightning(self, result.getLocation());
+        // A block impact lies on a face; sample the adjacent cell rather than
+        // inside the hit solid block, without jumping all the way to the column top.
+        trySpawnLightning(self, result.getLocation(), result.getBlockPos().relative(result.getDirection()));
     }
 
-    private static void trySpawnLightning(AbstractArrow arrow, Vec3 pos) {
+    private static void trySpawnLightning(AbstractArrow arrow, Vec3 pos, BlockPos exposure) {
         if (!ModConfig.get().skyRageEnabled) return;
         if (!(arrow.level() instanceof ServerLevel serverLevel)) return;
 
         // Requires a thunderstorm, not just rain
         if (!serverLevel.isThundering()) return;
 
-        // For vertical block faces strikePos can end up inside/beside the block,
-        // causing isRainingAt to return false even in the open.  Use the top of
-        // the block column at this X,Z for the sky-exposure check instead.
-        BlockPos strikePos  = BlockPos.containing(pos);
-        BlockPos columnTop  = serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, strikePos);
-        if (!serverLevel.isRainingAt(columnTop)) return;
+        // isRainingAt already checks the actual position's sky access and
+        // biome precipitation. Checking the column-top falsely exposed caves.
+        if (!serverLevel.isRainingAt(exposure)) return;
 
         Entity owner = arrow.getOwner();
         if (!(owner instanceof Player player)) return;

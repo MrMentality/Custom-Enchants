@@ -2,8 +2,9 @@
 
 The file is `config/custom-enchants.json`. It is created with defaults, merged
 with the current schema, normalized, and saved atomically when possible.
-`configVersion` is currently `1`. Boolean fields enable/disable the mechanic.
-Durations and cooldowns are ticks unless noted.
+`configVersion` is currently `1`. Boolean fields enable or disable gameplay effects, not their registered enchantment/book availability. The Mod Menu configuration screen uses the same numeric bounds as the file; accepted values are normalized before saving.
+Durations and cooldowns are ticks unless noted. Second Wind uses seconds.
+Health values are HP (2 HP = one heart).
 
 | Group | Fields (default; accepted range) |
 |---|---|
@@ -18,7 +19,7 @@ Durations and cooldowns are ticks unless noted.
 | Vegetation | `vegetationEnabled` (true); `vegetationChanceL1/L2/L3` (30/60/100%; 0–100, non-decreasing) |
 | Rebound | `reboundEnabled` (true); `reboundKnockbackL1/L2/L3` (5/10/20; 0–50, non-decreasing) |
 | Feedback | `feedbackEnabled` (true); `feedbackHealAmount` (2.0; 0–20); `feedbackRepairAmount` (2; 0–50) |
-| Second Wind | `secondWindEnabled` (true); `secondWindSpeedDuration` (5; 1–60); `secondWindCooldown` (60; 0–600) |
+| Second Wind | `secondWindEnabled` (true); `secondWindSpeedDuration` (5; 1–60 seconds, base duration); `secondWindCooldown` (60; 0–600 seconds) |
 | Guardian's Grace | `guardiansGraceEnabled` (true); `guardiansGraceChanceL1/L2/L3` (10/20/30%; 0–100, non-decreasing) |
 | Vulnerability | `vulnerabilityEnabled` (true); `vulnerabilityIgnoreL1/L2/L3` (10/20/30%; 0–100, non-decreasing) |
 | Tether Master | `tetherMasterEnabled` (true) |
@@ -27,8 +28,9 @@ Durations and cooldowns are ticks unless noted.
 | Kinetic Discharge | `kineticDischargeEnabled` (true); `kineticDischargeMinSpeed` (1.2; 0.1–8.0); `kineticDischargeKnockbackL1/L2/L3` (1.5/2.5/3.5; 0–10, non-decreasing); `kineticDischargeDamageL3` (2.0; 0–20) |
 | Sculk Bloom | `sculkBloomEnabled` (true) |
 
+`lumberjackMaxBlocksL1/L2/L3` counts additional logs, excluding the initial break, and respects tool durability. `magnetRadius` remains the radius for ordinary mining and Drill, while exact linked additional Lumberjack log drops may be picked up from farther away. Leaf decay does not use Magnet and follows the native block-drop rule. No new gameplay setting is needed for these interactions.
+
 Malformed JSON is backed up when possible and replaced by defaults. Unknown
 fields are not a gameplay contract; keep backups before manual edits. The
-client configuration screen writes the same server-owned file only in the
-appropriate local/server context; do not copy one player's file blindly to a
-dedicated server.
+client configuration screen writes the local file; remote server settings are
+not edited by the client. Configure a dedicated server in its own config directory.

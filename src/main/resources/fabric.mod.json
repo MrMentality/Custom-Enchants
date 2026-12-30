@@ -5,9 +5,9 @@
 	"name": "Mentalitys | Custom Enchantments",
 	"description": "A configurable collection of gameplay enchantments for Minecraft 1.21.11 on Fabric.",
 	"authors": [
-		"mentality"
+		"MrMentality"
 	],
-	"license": "CC0-1.0",
+	"license": "GPL-3.0-only",
 	"icon": "assets/custom-enchants/icon.png",
 	"contact": {
 		"sources": "https://github.com/MrMentality/Custom-Enchants",

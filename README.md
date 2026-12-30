@@ -15,30 +15,31 @@
 
 </div>
 
-Nineteen configurable enchantments for weapons, tools and armor. You can apply an enchanted book at an anvil; librarians also offer custom books in exchange for emeralds and a book.
+Nineteen configurable enchantments for weapons, tools and armor. You can apply an enchanted book at an anvil; custom books share the normal librarian enchanted-book roll rather than adding a second book slot.
 
 ## A few enchantments to try
 
 - **Drill** mines a 3×3 plane. Sneak to switch back to a single block without changing tools.
-- **Double Jump** on boots gives you a second jump before you land.
+- **Double Jump** on boots gives you a second jump before you land. On 1.21.x, movement is predicted locally and the server validates it without adding a second impulse when the approval arrives.
+- **Lumberjack + Magnet** fells natural trees, brings back linked log drops even from a tall canopy, and leaves normal decay loot on the ground. The chain stops when the axe breaks or is replaced, respecting normal tool wear.
 - **Sky Rage** can summon lightning with an arrow during a thunderstorm if the target has open sky above it.
 - **Kinetic Discharge** on an elytra knocks nearby mobs back when you land at speed.
 
 ## Installation
 
-1. Choose the JAR that matches your Minecraft version. The 3.2.5 Double Jump hotfix is only for 1.21.x; 1.20.1 stays on 3.2.4.
+1. Choose the JAR that matches your Minecraft version. The source branches prepare version **3.3.0** for all three existing Minecraft versions. The following table identifies the new build artifacts and links to the releases published before 3.3.0; use the [releases page](https://github.com/MrMentality/Custom-Enchants/releases) for available downloads.
 
-   | Minecraft | Java | Source | Download |
-   | --- | --- | --- | --- |
-   | 1.21.11 | 21 | [`main`](https://github.com/MrMentality/Custom-Enchants/tree/main) | [3.2.5 for 1.21.11](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.5-mc1.21.11) |
-   | 1.21.1 | 21 | [`3.2/1.21.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.2/1.21.1) | [3.2.5 for 1.21.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.5-mc1.21.1) |
-   | 1.20.1 | 17 | [`3.2/1.20.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.2/1.20.1) | [3.2.4 for 1.20.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.4) |
+   | Minecraft | Java | Source | 3.3.0 JAR | Previous published release |
+   | --- | --- | --- | --- | --- |
+   | 1.21.11 | 21 | [`main`](https://github.com/MrMentality/Custom-Enchants/tree/main) | `custom-enchants-3.3.0-mc1.21.11.jar` | [3.2.5 for 1.21.11](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.5-mc1.21.11) |
+   | 1.21.1 | 21 | [`3.2/1.21.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.2/1.21.1) | `custom-enchants-3.3.0-mc1.21.1.jar` | [3.2.5 for 1.21.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.5-mc1.21.1) |
+   | 1.20.1 | 17 | [`3.2/1.20.1`](https://github.com/MrMentality/Custom-Enchants/tree/3.2/1.20.1) | `custom-enchants-3.3.0.jar` | [3.2.4 for 1.20.1](https://github.com/MrMentality/Custom-Enchants/releases/tag/v3.2.4) |
 
 2. Install Fabric Loader for that version. Put the mod, [Fabric API](https://modrinth.com/mod/fabric-api) and [Cloth Config](https://modrinth.com/mod/cloth-config) in `mods/`. For multiplayer, set up the server and each client with matching versions.
 3. Optionally install [Mod Menu](https://modrinth.com/mod/modmenu) on the client to open the configuration screen. Gameplay settings live in `config/custom-enchants.json`; editing a client file does not configure a remote server.
 
 ## Learn more
 
-[Documentation index](docs/README.md) · [3.2.5 release notes](docs/releases/RELEASE_NOTES_3.2.5.md) · [Report an issue](https://github.com/MrMentality/Custom-Enchants/issues)
+[Current documentation](docs/README.md) · [3.3.0 release notes](docs/releases/RELEASE_NOTES_3.3.0.md) · [Report an issue](https://github.com/MrMentality/Custom-Enchants/issues)
 
 Contributions are distributed under [GPL-3.0-only](LICENSE).

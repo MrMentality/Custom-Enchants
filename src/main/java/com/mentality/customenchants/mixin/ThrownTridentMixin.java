@@ -19,7 +19,7 @@ public abstract class ThrownTridentMixin {
     @WrapOperation(method = "onHitEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurtOrSimulate(Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
     private boolean customEnchants$applyAfterDamage(Entity target, DamageSource source, float damage, Operation<Boolean> original) {
         boolean successful = original.call(target, source, damage);
-        if (!successful || !(target instanceof LivingEntity livingTarget)) return false;
+        if (!successful || !(target instanceof LivingEntity livingTarget)) return successful;
         ThrownTrident trident = (ThrownTrident) (Object) this;
         if (!(trident.getOwner() instanceof Player player)) return successful;
         ProjectileEnchantmentContext context = trident instanceof ProjectileEnchantmentContextHolder holder

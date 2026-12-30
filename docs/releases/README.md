@@ -2,6 +2,7 @@
 
 | Version | Notes |
 | --- | --- |
+| 3.3.0 | [English](RELEASE_NOTES_3.3.0.md) · [Русский](RELEASE_NOTES_3.3.0_RU.md) |
 | 3.2.5 | [English](RELEASE_NOTES_3.2.5.md) · [Русский](RELEASE_NOTES_3.2.5_RU.md) · [Double Jump hotfix report](../DOUBLE_JUMP_HOTFIX_3.2.5.md) |
 | 3.2.4 | [English](RELEASE_NOTES_3.2.4.md) · [Русский](RELEASE_NOTES_3.2.4_RU.md) |
 | 3.2.3 | [English](RELEASE_NOTES_3.2.3.md) · [Русский](RELEASE_NOTES_3.2.3_RU.md) |

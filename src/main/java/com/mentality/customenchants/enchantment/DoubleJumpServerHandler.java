@@ -35,9 +35,10 @@ public class DoubleJumpServerHandler {
     public static void register() {
         PayloadTypeRegistry.playC2S().register(DoubleJumpPayload.TYPE, DoubleJumpPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(DoubleJumpApprovedPayload.TYPE, DoubleJumpApprovedPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(DoubleJumpPayload.TYPE, (payload, context) -> {
-            context.server().execute(() -> handleDoubleJump(context.player(), payload));
-        });
+        // The pinned Fabric play payload callback already runs on the server packet thread.
+        // Handle in that order; another execute() could defer until after later movement input.
+        ServerPlayNetworking.registerGlobalReceiver(DoubleJumpPayload.TYPE, (payload, context) ->
+                handleDoubleJump(context.player(), payload));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 ResourceKey<Level> previousDimension = dimensions.put(player.getUUID(), player.level().dimension());
@@ -53,7 +54,6 @@ public class DoubleJumpServerHandler {
 
     private static void handleDoubleJump(ServerPlayer player, DoubleJumpPayload payload) {
         if (payload == null || !Float.isFinite(payload.yawDegrees())) return;
-        boolean sprintRequested = payload.sprinting();
         if (!ModConfig.get().doubleJumpEnabled || !eligible(player)) return;
 
         ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
@@ -68,11 +68,11 @@ public class DoubleJumpServerHandler {
         if (!decision.accepted()) return;
         states.put(playerId, decision.state());
 
-        // The owner's local sprint flag is carried with the activation because the server can
-        // briefly observe sprint=false during airborne reconciliation. Server sprint=true still
-        // takes precedence if the local hint happens to be stale in the other direction.
-        boolean sprinting = sprintRequested || player.isSprinting();
-        Vec3 sprintImpulse = applyAirborneJumpVelocity(player, sprinting, payload.yawDegrees());
+        // Vanilla sprint/rotation packets precede this end-client-tick request. Use the actual
+        // server state at acceptance, just like 1.20.1. Legacy hint fields stay on the wire but
+        // cannot grant an arbitrary direction or a sprint impulse to a non-sprinting player.
+        boolean sprinting = player.isSprinting();
+        Vec3 sprintImpulse = applyAirborneJumpVelocity(player, sprinting, player.getYRot());
         Vec3 after = player.getDeltaMovement();
 
         // Only send the authoritative vertical component plus the sprint impulse delta.
@@ -103,7 +103,10 @@ public class DoubleJumpServerHandler {
                 velocity.x + sprintImpulse.x,
                 Math.max(velocity.y, DOUBLE_JUMP_Y_VELOCITY),
                 velocity.z + sprintImpulse.z);
-        player.hurtMarked = true;
+        // Vanilla jumpFromGround marks needsSync. A hurtMarked flag forces a full movement
+        // packet to the controlling client as well as trackers, overwriting newer prediction.
+        // Do not set or clear hurtMarked here: unrelated damage/knockback still owns that flag.
+        player.needsSync = true;
         player.resetFallDistance();
         return sprintImpulse;
     }
@@ -123,7 +126,8 @@ public class DoubleJumpServerHandler {
                 && !player.isPassenger() && !player.isVehicle() && !player.onGround()
                 && !player.isInWater() && !player.isSwimming() && !player.isUnderWater()
                 && !player.isInLava() && !player.isFallFlying()
-                && Double.isFinite(player.getX()) && Double.isFinite(player.getY()) && Double.isFinite(player.getZ());
+                && Double.isFinite(player.getX()) && Double.isFinite(player.getY()) && Double.isFinite(player.getZ())
+                && Float.isFinite(player.getYRot());
     }
 
     public static void clear(UUID playerId) {

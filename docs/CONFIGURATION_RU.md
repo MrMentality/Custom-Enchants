@@ -1,11 +1,8 @@
 # Конфигурация
 
-Файл находится в `config/custom-enchants.json`. Он создаётся с defaults,
-объединяется с текущей схемой, нормализуется и по возможности сохраняется
-атомарно. Сейчас `configVersion` равен `1`. Boolean-поля включают и выключают
-механику. Длительности и кулдауны указаны в тиках, если не сказано иначе.
+Файл находится в `config/custom-enchants.json`. Он создаётся со значениями по умолчанию, объединяется с текущей схемой, нормализуется и по возможности сохраняется атомарно. Сейчас `configVersion` равен `1`. Логические поля включают и выключают эффекты зачарований, а не доступность зарегистрированных чар и книг. Числовые поля меню Mod Menu используют одинаковые с файлом границы и нормализуются перед сохранением. Длительности и перезарядки указаны в тиках, если не сказано иначе; у «Второго дыхания» — в секундах. Здоровье измеряется в HP (2 HP = одно сердце).
 
-| Группа | Поля (default; допустимый диапазон) |
+| Группа | Поля (по умолчанию; допустимый диапазон) |
 |---|---|
 | Glow Strike | `glowStrikeEnabled` (true); `glowStrikeDurationL1/L2/L3` (40/80/140; 0–6000, неубывающие) |
 | Double Jump | `doubleJumpEnabled` (true) |
@@ -18,7 +15,7 @@
 | Vegetation | `vegetationEnabled` (true); `vegetationChanceL1/L2/L3` (30/60/100%; 0–100, неубывающие) |
 | Rebound | `reboundEnabled` (true); `reboundKnockbackL1/L2/L3` (5/10/20; 0–50, неубывающие) |
 | Feedback | `feedbackEnabled` (true); `feedbackHealAmount` (2.0; 0–20); `feedbackRepairAmount` (2; 0–50) |
-| Second Wind | `secondWindEnabled` (true); `secondWindSpeedDuration` (5; 1–60); `secondWindCooldown` (60; 0–600) |
+| Second Wind | `secondWindEnabled` (true); `secondWindSpeedDuration` (5; 1–60 секунд, базовая длительность); `secondWindCooldown` (60; 0–600 секунд) |
 | Guardian's Grace | `guardiansGraceEnabled` (true); `guardiansGraceChanceL1/L2/L3` (10/20/30%; 0–100, неубывающие) |
 | Vulnerability | `vulnerabilityEnabled` (true); `vulnerabilityIgnoreL1/L2/L3` (10/20/30%; 0–100, неубывающие) |
 | Tether Master | `tetherMasterEnabled` (true) |
@@ -27,5 +24,7 @@
 | Kinetic Discharge | `kineticDischargeEnabled` (true); `kineticDischargeMinSpeed` (1.2; 0.1–8.0); `kineticDischargeKnockbackL1/L2/L3` (1.5/2.5/3.5; 0–10, неубывающие); `kineticDischargeDamageL3` (2.0; 0–20) |
 | Sculk Bloom | `sculkBloomEnabled` (true) |
 
+`lumberjackMaxBlocksL1/L2/L3` ограничивает число дополнительных брёвен, не включая первое, с учётом прочности топора. `magnetRadius` остаётся радиусом обычной добычи и Бура; точные связанные дропы дополнительных брёвен Лесоруба могут собираться и дальше. Опадание листьев не использует Магнит и соблюдает ванильное правило выпадения предметов. Новые параметры для этих взаимодействий не нужны.
+
 Повреждённый JSON по возможности резервируется и заменяется defaults. Не
-копируйте конфигурацию клиента вслепую на dedicated server.
+копируйте конфигурацию клиента вслепую на dedicated server. Клиентский экран сохраняет локальный файл, а не изменяет настройки удалённого сервера.

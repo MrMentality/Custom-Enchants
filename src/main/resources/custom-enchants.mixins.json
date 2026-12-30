@@ -14,6 +14,7 @@
 		"ItemEntityOwnershipAccessor",
 		"ItemEntityPickupDelayAccessor",
 		"AnvilMenuMixin",
+		"LibrarianEnchantBookOfferMixin",
 		"ShieldReboundMixin",
 		"ShieldFeedbackMixin",
 		"FeedbackEffectApplicationMixin",
@@ -23,6 +24,7 @@
 		"TetherMasterMixin",
 		"SkyRageMixin",
 		"AutoSmeltBlockDropsMixin",
+		"LumberjackPrimaryBreakMixin",
 		"MagnetBlockDropContextMixin",
 		"MagnetFinalItemSpawnMixin"
 	],

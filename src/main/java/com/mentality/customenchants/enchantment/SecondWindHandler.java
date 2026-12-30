@@ -24,10 +24,16 @@ public class SecondWindHandler {
 
     // Cooldown tracking: player UUID -> game time when effect was last triggered
     private static final Map<UUID, Long> cooldowns = new HashMap<>();
+    // TickTask is a server work-queue item, not an execute-at-tick timer.
+    // These are actual tick deadlines bound to the specific player object.
+    private static final Map<UUID, ActiveKnockback> activeKnockback = new HashMap<>();
+    private record ActiveKnockback(ServerPlayer player, long expiresAtTick) {}
 
     public static void register() {
         PayloadTypeRegistry.playS2C().register(SecondWindPayload.TYPE, SecondWindPayload.CODEC);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            long currentTime = server.getTickCount();
+            expireKnockback(currentTime);
             if (!ModConfig.get().secondWindEnabled) return;
 
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -47,7 +53,6 @@ public class SecondWindHandler {
                 if (player.getHealth() > 2.0f) continue;
 
                 // Check cooldown
-                long currentTime = server.getTickCount();
                 int cooldownTicks = ModConfig.get().secondWindCooldown * 20;
                 Long lastTriggered = cooldowns.get(player.getUUID());
                 if (lastTriggered != null && (currentTime - lastTriggered) < cooldownTicks) continue;
@@ -65,19 +70,8 @@ public class SecondWindHandler {
                 // Resistance I
                 player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, resistanceTicks, 0, false, true, true));
 
-                // Knockback resistance 100% for speed duration
-                var knockbackAttr = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
-                if (knockbackAttr != null) {
-                    var modifier = new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                            KNOCKBACK_MODIFIER_ID,
-                            1.0,
-                            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE
-                    );
-                    knockbackAttr.removeModifier(KNOCKBACK_MODIFIER_ID);
-                    knockbackAttr.addTransientModifier(modifier);
-
-                    server.execute(() -> scheduleKnockbackRemoval(player, modifier, speedTicks));
-                }
+                // Knockback resistance 100% for Speed II's configured duration.
+                beginKnockback(player, currentTime, speedTicks);
 
                 // Send visual effect payload to client
                 ServerPlayNetworking.send(player, SecondWindPayload.INSTANCE);
@@ -85,16 +79,37 @@ public class SecondWindHandler {
         });
     }
 
-    private static void scheduleKnockbackRemoval(ServerPlayer player, net.minecraft.world.entity.ai.attributes.AttributeModifier modifier, int ticks) {
-        // Use a simple tick counter approach
-        net.minecraft.server.MinecraftServer server = player.level().getServer();
-        server.schedule(new net.minecraft.server.TickTask(
-                server.getTickCount() + ticks, () -> {
-            var knockbackAttr = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
-            if (knockbackAttr != null) {
-                knockbackAttr.removeModifier(modifier);
+    private static void beginKnockback(ServerPlayer player, long currentTime, int durationTicks) {
+        UUID id = player.getUUID();
+        ActiveKnockback previous = activeKnockback.remove(id);
+        if (previous != null && previous.player() != player) removeKnockback(previous.player());
+        var knockbackAttr = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+        if (knockbackAttr == null) return;
+        var modifier = new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                KNOCKBACK_MODIFIER_ID,
+                1.0,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE
+        );
+        knockbackAttr.removeModifier(KNOCKBACK_MODIFIER_ID);
+        knockbackAttr.addTransientModifier(modifier);
+        activeKnockback.put(id, new ActiveKnockback(player, currentTime + durationTicks));
+    }
+
+    private static void expireKnockback(long currentTime) {
+        activeKnockback.values().removeIf(active -> {
+            ServerPlayer player = active.player();
+            if (currentTime < active.expiresAtTick() && !player.isRemoved()
+                    && !player.isDeadOrDying() && !player.isSpectator() && !player.isCreative()) {
+                return false;
             }
-        }));
+            removeKnockback(player);
+            return true;
+        });
+    }
+
+    private static void removeKnockback(ServerPlayer player) {
+        var attr = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+        if (attr != null) attr.removeModifier(KNOCKBACK_MODIFIER_ID);
     }
 
     public static int calculateSpeedTicks(int baseDurationSeconds, int pieces) {
@@ -109,9 +124,13 @@ public class SecondWindHandler {
 
     public static void clear(UUID playerId) {
         cooldowns.remove(playerId);
+        ActiveKnockback active = activeKnockback.remove(playerId);
+        if (active != null) removeKnockback(active.player());
     }
 
     public static void clearAll() {
         cooldowns.clear();
+        activeKnockback.values().forEach(active -> removeKnockback(active.player()));
+        activeKnockback.clear();
     }
 }

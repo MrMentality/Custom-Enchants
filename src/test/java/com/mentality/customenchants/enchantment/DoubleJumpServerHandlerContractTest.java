@@ -18,7 +18,8 @@ class DoubleJumpServerHandlerContractTest {
         assertFalse(source.contains("player.jumpFromGround()"),
                 "jumpFromGround is grounded-only and cannot implement an airborne second jump");
         assertTrue(source.contains("player.setDeltaMovement("));
-        assertTrue(source.contains("player.hurtMarked = true"));
+        assertTrue(source.contains("player.needsSync = true"), "normal jump dirty flag must synchronize observers");
+        assertFalse(source.contains("player.hurtMarked ="), "must not force or clear unrelated owner motion");
         assertTrue(source.contains("player.resetFallDistance()"));
         assertFalse(source.contains("ClientboundSetEntityMotionPacket"),
                 "a stale full-vector owner packet can overwrite sprint X/Z prediction");

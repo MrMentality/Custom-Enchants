@@ -75,7 +75,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.glow_strike.duration_l1"),
                         config.glowStrikeDurationL1)
                 .setDefaultValue(40)
-                .setMin(1).setMax(6000)
+                .setMin(0).setMax(6000)
                 .setSaveConsumer(val -> config.glowStrikeDurationL1 = val)
                 .build());
 
@@ -83,7 +83,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.glow_strike.duration_l2"),
                         config.glowStrikeDurationL2)
                 .setDefaultValue(80)
-                .setMin(1).setMax(6000)
+                .setMin(0).setMax(6000)
                 .setSaveConsumer(val -> config.glowStrikeDurationL2 = val)
                 .build());
 
@@ -91,7 +91,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.glow_strike.duration_l3"),
                         config.glowStrikeDurationL3)
                 .setDefaultValue(140)
-                .setMin(1).setMax(6000)
+                .setMin(0).setMax(6000)
                 .setSaveConsumer(val -> config.glowStrikeDurationL3 = val)
                 .build());
 
@@ -103,7 +103,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.poison_blade.duration_l1"),
                         config.poisonBladeDurationL1)
                 .setDefaultValue(40)
-                .setMin(1).setMax(6000)
+                .setMin(0).setMax(6000)
                 .setSaveConsumer(val -> config.poisonBladeDurationL1 = val)
                 .build());
 
@@ -111,7 +111,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.poison_blade.duration_l2"),
                         config.poisonBladeDurationL2)
                 .setDefaultValue(60)
-                .setMin(1).setMax(6000)
+                .setMin(0).setMax(6000)
                 .setSaveConsumer(val -> config.poisonBladeDurationL2 = val)
                 .build());
 
@@ -119,7 +119,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.poison_blade.duration_l3"),
                         config.poisonBladeDurationL3)
                 .setDefaultValue(80)
-                .setMin(1).setMax(6000)
+                .setMin(0).setMax(6000)
                 .setSaveConsumer(val -> config.poisonBladeDurationL3 = val)
                 .build());
 
@@ -159,7 +159,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.shadow_blade.chance_l1"),
                         config.shadowBladeChanceL1)
                 .setDefaultValue(15)
-                .setMin(1).setMax(100)
+                .setMin(0).setMax(100)
                 .setSaveConsumer(val -> config.shadowBladeChanceL1 = val)
                 .build());
 
@@ -167,7 +167,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.shadow_blade.chance_l2"),
                         config.shadowBladeChanceL2)
                 .setDefaultValue(25)
-                .setMin(1).setMax(100)
+                .setMin(0).setMax(100)
                 .setSaveConsumer(val -> config.shadowBladeChanceL2 = val)
                 .build());
 
@@ -175,7 +175,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.shadow_blade.chance_l3"),
                         config.shadowBladeChanceL3)
                 .setDefaultValue(35)
-                .setMin(1).setMax(100)
+                .setMin(0).setMax(100)
                 .setSaveConsumer(val -> config.shadowBladeChanceL3 = val)
                 .build());
 
@@ -183,7 +183,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.shadow_blade.slow_duration_l1"),
                         config.shadowBladeSlowDurationL1)
                 .setDefaultValue(20)
-                .setMin(1).setMax(6000)
+                .setMin(0).setMax(6000)
                 .setSaveConsumer(val -> config.shadowBladeSlowDurationL1 = val)
                 .build());
 
@@ -191,7 +191,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.shadow_blade.slow_duration_l2"),
                         config.shadowBladeSlowDurationL2)
                 .setDefaultValue(40)
-                .setMin(1).setMax(6000)
+                .setMin(0).setMax(6000)
                 .setSaveConsumer(val -> config.shadowBladeSlowDurationL2 = val)
                 .build());
 
@@ -199,7 +199,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.shadow_blade.slow_duration_l3"),
                         config.shadowBladeSlowDurationL3)
                 .setDefaultValue(60)
-                .setMin(1).setMax(6000)
+                .setMin(0).setMax(6000)
                 .setSaveConsumer(val -> config.shadowBladeSlowDurationL3 = val)
                 .build());
 
@@ -251,7 +251,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.rebound.knockback_l1"),
                         config.reboundKnockbackL1)
                 .setDefaultValue(5)
-                .setMin(1).setMax(50)
+                .setMin(0).setMax(50)
                 .setSaveConsumer(val -> config.reboundKnockbackL1 = val)
                 .build());
 
@@ -259,7 +259,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.rebound.knockback_l2"),
                         config.reboundKnockbackL2)
                 .setDefaultValue(10)
-                .setMin(1).setMax(50)
+                .setMin(0).setMax(50)
                 .setSaveConsumer(val -> config.reboundKnockbackL2 = val)
                 .build());
 
@@ -267,7 +267,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.rebound.knockback_l3"),
                         config.reboundKnockbackL3)
                 .setDefaultValue(20)
-                .setMin(1).setMax(50)
+                .setMin(0).setMax(50)
                 .setSaveConsumer(val -> config.reboundKnockbackL3 = val)
                 .build());
 
@@ -287,7 +287,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.feedback.repair_amount"),
                         config.feedbackRepairAmount)
                 .setDefaultValue(2)
-                .setMin(1).setMax(50)
+                .setMin(0).setMax(50)
                 .setSaveConsumer(val -> config.feedbackRepairAmount = val)
                 .build());
 
@@ -307,7 +307,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.second_wind.cooldown"),
                         config.secondWindCooldown)
                 .setDefaultValue(60)
-                .setMin(10).setMax(600)
+                .setMin(0).setMax(600)
                 .setSaveConsumer(val -> config.secondWindCooldown = val)
                 .build());
 
@@ -339,7 +339,7 @@ public class ModConfigScreen {
                 .setSaveConsumer(val -> config.guardiansGraceChanceL3 = val)
                 .build());
 
-        // Vulnerability (Аналитик) category
+        // Vulnerability (Уязвимость) category
         ConfigCategory vulnerability = builder.getOrCreateCategory(
                 Component.translatable("config.custom-enchants.category.vulnerability"));
 
@@ -367,7 +367,7 @@ public class ModConfigScreen {
                 .setSaveConsumer(val -> config.vulnerabilityIgnoreL3 = val)
                 .build());
 
-        // Sky Rage (Ярость Неба) category
+        // Sky Rage (Ярость неба) category
         ConfigCategory skyRage = builder.getOrCreateCategory(
                 Component.translatable("config.custom-enchants.category.sky_rage"));
 
@@ -375,7 +375,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.sky_rage.cooldown_ticks"),
                         config.skyRageCooldownTicks)
                 .setDefaultValue(0)
-                .setMin(0).setMax(600)
+                .setMin(0).setMax(6000)
                 .setSaveConsumer(val -> config.skyRageCooldownTicks = val)
                 .build());
 
@@ -395,7 +395,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.kinetic_discharge.knockback_l1"),
                         config.kineticDischargeKnockbackL1)
                 .setDefaultValue(1.5f)
-                .setMin(0.1f).setMax(10.0f)
+                .setMin(0.0f).setMax(10.0f)
                 .setSaveConsumer(val -> config.kineticDischargeKnockbackL1 = val)
                 .build());
 
@@ -403,7 +403,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.kinetic_discharge.knockback_l2"),
                         config.kineticDischargeKnockbackL2)
                 .setDefaultValue(2.5f)
-                .setMin(0.1f).setMax(10.0f)
+                .setMin(0.0f).setMax(10.0f)
                 .setSaveConsumer(val -> config.kineticDischargeKnockbackL2 = val)
                 .build());
 
@@ -411,7 +411,7 @@ public class ModConfigScreen {
                         Component.translatable("config.custom-enchants.kinetic_discharge.knockback_l3"),
                         config.kineticDischargeKnockbackL3)
                 .setDefaultValue(3.5f)
-                .setMin(0.1f).setMax(10.0f)
+                .setMin(0.0f).setMax(10.0f)
                 .setSaveConsumer(val -> config.kineticDischargeKnockbackL3 = val)
                 .build());
 
